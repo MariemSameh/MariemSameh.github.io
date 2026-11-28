@@ -8,12 +8,12 @@ import { join } from 'node:path';
 const run = (cmd, cwd) => execSync(cmd, { stdio: 'inherit', cwd });
 const out = (cmd, cwd) => execSync(cmd, { cwd }).toString().trim();
 
-const dist = join('dist', 'mariem-portfolio', 'browser');
+const dist = 'dist';
 const remote = out('git remote get-url origin');
 const sha = out('git rev-parse --short HEAD');
 
 run('npm run build');
-cpSync(join(dist, 'index.html'), join(dist, '404.html')); // SPA fallback for /projects/<slug>
+cpSync(join(dist, 'index.html'), join(dist, '404.html')); // fallback for unknown paths (routing itself is hash-based)
 writeFileSync(join(dist, '.nojekyll'), '');
 
 const work = mkdtempSync(join(tmpdir(), 'gh-pages-'));
