@@ -106,7 +106,7 @@ const word = (text: string, offset: number, gradient: boolean): Letter[] =>
               <div class="absolute -right-[7%] bottom-[22%] z-10 [transform:translateZ(90px)] max-sm:-right-2" aria-hidden="true">
                 <div class="glass rounded-2xl px-3.5 py-2.5" [style.animation]="reduced() ? null : 'float 8s ease-in-out 1s infinite'">
                   <p class="font-mono text-[9px] tracking-[0.2em] text-mist uppercase">Core stack</p>
-                  <p class="text-sm font-semibold">ASP.NET Core · FastAPI</p>
+                  <p class="text-sm font-semibold">ASP.NET Core · Angular · FastAPI</p>
                 </div>
               </div>
             </div>

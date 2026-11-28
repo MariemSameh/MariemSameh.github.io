@@ -2,7 +2,7 @@
 
 *Beyond Code. Into Creation.*
 
-The portfolio of **Mariem Sameh Salah**, Software Engineer (backend). Live at **https://mariemsameh.github.io**.
+The portfolio of **Mariem Sameh Salah**, Full-Stack Software Engineer. Live at **https://mariemsameh.github.io**.
 
 Angular 22 (standalone components, signals, zoneless) · TypeScript · Three.js · GSAP + ScrollTrigger · Lenis · Tailwind CSS 4.
 

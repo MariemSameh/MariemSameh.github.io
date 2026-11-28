@@ -57,7 +57,7 @@ import { Mark } from '../shared/mark';
             Have an interesting challenge?
             <span class="text-gradient block">Let’s build something extraordinary.</span>
           </h2>
-          <p data-reveal class="mx-auto mt-6 max-w-xl text-lg text-mist">I’m open to backend and full-stack engineering roles and to collaborations on APIs, data-heavy systems and practical AI products.</p>
+          <p data-reveal class="mx-auto mt-6 max-w-xl text-lg text-mist">I’m open to full-stack and software engineering roles and to collaborations on web platforms, APIs, data-heavy systems and practical AI products.</p>
 
           <div data-reveal class="mt-10 flex flex-wrap items-center justify-center gap-3">
             <a appMagnetic [href]="'mailto:' + p.email" class="btn btn-primary !min-h-14 !px-7" data-cursor="Write" (click)="click()"><app-icon [icon]="I.Mail" [size]="17" /> {{ p.email }}</a>
@@ -101,7 +101,7 @@ import { Mark } from '../shared/mark';
             </label>
             <label class="mt-4 block">
               <span class="mb-1.5 block font-mono text-[10px] tracking-[0.2em] text-mist uppercase">The challenge</span>
-              <textarea [value]="message()" (input)="message.set($any($event.target).value)" required rows="4" class="w-full resize-none rounded-xl border border-mist/15 bg-void/60 px-3.5 py-3 text-sm outline-none transition focus:border-cyan/60" placeholder="What are you building, and where could a backend engineer help?"></textarea>
+              <textarea [value]="message()" (input)="message.set($any($event.target).value)" required rows="4" class="w-full resize-none rounded-xl border border-mist/15 bg-void/60 px-3.5 py-3 text-sm outline-none transition focus:border-cyan/60" placeholder="What are you building, and where could a full-stack engineer help?"></textarea>
             </label>
             <button type="submit" class="btn btn-primary mt-5 w-full" data-cursor="Send"><app-icon [icon]="I.Send" /> Compose email</button>
           </form>

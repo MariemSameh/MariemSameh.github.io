@@ -44,7 +44,10 @@ import { Motif } from './motif';
                       <a [href]="q.liveUrl" target="_blank" rel="noopener noreferrer" class="btn !text-void" [style.background]="'linear-gradient(110deg, ' + q.theme.accent + ', ' + q.theme.accent2 + ')'" style="border: 0">Open the live app <app-icon [icon]="I.ArrowUpRight" [size]="15" /></a>
                     }
                     @if (q.repoUrl) {
-                      <a [href]="q.repoUrl" target="_blank" rel="noopener noreferrer" class="btn"><app-github-icon [size]="15" /> Repository <app-icon [icon]="I.ExternalLink" [size]="13" /></a>
+                      <a [href]="q.repoUrl" target="_blank" rel="noopener noreferrer" class="btn"><app-github-icon [size]="15" /> {{ q.frontendRepoUrl ? 'API repository' : 'Repository' }} <app-icon [icon]="I.ExternalLink" [size]="13" /></a>
+                      @if (q.frontendRepoUrl) {
+                        <a [href]="q.frontendRepoUrl" target="_blank" rel="noopener noreferrer" class="btn"><app-github-icon [size]="15" /> Frontend repository <app-icon [icon]="I.ExternalLink" [size]="13" /></a>
+                      }
                     } @else if (q.repoNote) {
                       <span class="chip !py-2 !text-[11px]"><app-icon [icon]="I.Lock" [size]="12" /> {{ q.repoNote }}</span>
                     }

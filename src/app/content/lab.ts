@@ -133,6 +133,64 @@ export const ARCHITECTURES: readonly ArchitectureModel[] = [
       ],
     },
   },
+  {
+    projectSlug: 'pharmalink',
+    title: 'PharmaLink · Orders & live updates',
+    caption: 'Angular 20 → ASP.NET Core 9 → services & repositories → SQL Server, with Stripe for payments and SignalR hubs pushing every order event.',
+    layers: [
+      {
+        id: 'client',
+        name: 'Presentation',
+        tech: 'Angular 20',
+        responsibility: 'Three apps in one: the customer storefront, the pharmacy dashboard and the admin dashboard, with role-based route guards and a SignalR client for live updates.',
+        components: ['Cart & favorites', 'Checkout (card or cash)', 'Pharmacy orders + countdown', 'Admin orders', 'Notifications'],
+        rules: ['Orders untouched for 10 / 15 / 30 min (by status) are auto-rejected', 'Item quantity can never exceed stock'],
+      },
+      {
+        id: 'api',
+        name: 'API',
+        tech: 'ASP.NET Core 9',
+        responsibility: 'Controllers and SignalR hubs: role-based authorization (Patient, Pharmacy, Admin), the patient or pharmacy resolved from JWT claims, Swagger and Serilog.',
+        components: ['OrdersController', 'CartController', 'NotificationsController', 'FavoritesController', 'OrderHub · StatusChangeHub · AdminHub'],
+        rules: ['[Authorize(Roles = "Pharmacy")] on every status change', 'The Stripe webhook is the only anonymous order entry point'],
+      },
+      {
+        id: 'application',
+        name: 'Services',
+        tech: 'Business logic',
+        responsibility: 'OrderService, StripeService and CartService own the rules: stock validation, order creation, the status workflow, refunds and notifications.',
+        components: ['OrderService', 'StripeService', 'CartService', 'ServiceResult<T> + ErrorType', 'AutoMapper DTOs'],
+        rules: ['Out for delivery only from Pending or Reviewing', 'Cancelling refunds card payments and restocks items'],
+      },
+      {
+        id: 'infrastructure',
+        name: 'Data & integrations',
+        tech: 'EF Core 9 · Stripe · SendGrid',
+        responsibility: 'Repositories over EF Core, the Stripe Checkout and refund APIs, and SendGrid for account e-mails.',
+        components: ['Generic + specific repositories', 'Stripe Checkout sessions', 'Stripe webhook verification', 'SendGrid'],
+        rules: ['Card orders are created only on checkout.session.completed', 'Prices are charged in EGP'],
+      },
+      {
+        id: 'database',
+        name: 'Database',
+        tech: 'SQL Server',
+        responsibility: 'Drugs, pharmacies and their stock, patients, carts, orders with their lines, favorites and notifications.',
+        components: ['Drugs', 'Pharmacies + PharmacyProducts', 'Orders + OrderDetails', 'CartItems', 'Favorites'],
+        rules: ['Stock lives per pharmacy and drug (PharmacyProduct)', 'statusLastUpdated stamped on every status change'],
+      },
+    ],
+    trace: {
+      title: 'Trace: card checkout → live order',
+      steps: [
+        { layer: 'client', text: 'The customer chooses card payment; Angular calls POST /api/Orders/CreateCheckoutSession with the delivery fee.' },
+        { layer: 'api', text: 'The patient is read from the JWT; StripeService opens a Checkout session (EGP) carrying the account and fee as metadata.' },
+        { layer: 'infrastructure', text: 'After payment, Stripe calls /api/Orders/stripe-webhook with checkout.session.completed.' },
+        { layer: 'application', text: 'Only now is the order created: lines saved, stock decremented, cart cleared, payment marked approved.' },
+        { layer: 'database', text: 'Orders, OrderDetails and PharmacyProducts are updated together.' },
+        { layer: 'api', text: 'OrderHub pushes "NewOrder" to the pharmacy\'s group; the dashboard shows it instantly with its countdown.' },
+      ],
+    },
+  },
 ];
 
 export const API_ENDPOINTS: readonly ApiEndpoint[] = [
@@ -364,6 +422,95 @@ receipt=@receipt.jpg                (JPG/PNG/WebP/PDF ≤ 5 MB)`,
     note: 'Response keys copied from routers/quiz.py; values are illustrative.',
   },
   {
+    id: 'pl-checkout',
+    projectSlug: 'pharmalink',
+    method: 'POST',
+    path: '/api/Orders/CreateCheckoutSession',
+    access: 'Patient (JWT)',
+    summary: 'Opens a Stripe Checkout session for the cart. No order exists yet: it is created only when Stripe confirms the payment through the webhook.',
+    request: { headers: ['Authorization: Bearer <patient token>'], contentType: 'application/json', body: `{
+  "deliveryFee": 25
+}` },
+    responses: [
+      { status: 200, label: 'OK', body: `{
+  "sessionId": "cs_test_a1B2…",
+  "url": "https://checkout.stripe.com/c/pay/cs_test_a1B2…"
+}` },
+      { status: 401, label: 'Unauthorized', body: '"Invalid token."' },
+    ],
+    note: 'StripeSessionRequestDTO and StripeSessionDTO fields are from the source; values are illustrative.',
+  },
+  {
+    id: 'pl-webhook',
+    projectSlug: 'pharmalink',
+    method: 'POST',
+    path: '/api/Orders/stripe-webhook',
+    access: 'Stripe (signed event)',
+    summary: 'On checkout.session.completed: creates the order and its lines, decrements pharmacy stock, clears the cart and pushes "NewOrder" to the pharmacy over SignalR.',
+    request: { headers: ['Stripe-Signature: t=…,v1=…'], contentType: 'application/json', body: `{
+  "type": "checkout.session.completed",
+  "data": { "object": {
+    "id": "cs_test_a1B2…",
+    "metadata": { "accountId": "…", "deliveryFee": "25" }
+  } }
+}` },
+    responses: [
+      { status: 200, label: 'OK', body: '// order created, payment approved, pharmacy notified' },
+      { status: 400, label: 'Bad Request', body: '"Invalid Stripe signature or payload."' },
+    ],
+    note: 'Event type and metadata keys are from StripeService; the payload is abbreviated and its values are illustrative.',
+  },
+  {
+    id: 'pl-submit',
+    projectSlug: 'pharmalink',
+    method: 'POST',
+    path: '/api/Orders/submit',
+    access: 'Patient (JWT)',
+    summary: 'Cash on delivery: validates the cart against stock, creates the order, decrements stock, clears the cart and notifies the pharmacy in real time.',
+    request: { headers: ['Authorization: Bearer <patient token>'], contentType: 'application/json', body: `{
+  "paymentMethod": "Cash"
+}` },
+    responses: [
+      { status: 200, label: 'OK', body: `{
+  "orderId": 412,
+  "paymentMethod": "Cash",
+  "message": "Order submitted successfully from cart."
+}` },
+      { status: 200, label: 'Card → Stripe', body: `{
+  "orderId": 0,
+  "paymentMethod": "Card",
+  "message": "Stripe payment required."
+}` },
+      { status: 409, label: 'Conflict', body: `{
+  "success": false,
+  "errorType": "Conflict",
+  "message": "…"
+}` },
+    ],
+    note: 'SubmitOrderRequestDTO, OrderResponseDTO and both messages are from the source; the order id is illustrative.',
+  },
+  {
+    id: 'pl-delivery',
+    projectSlug: 'pharmalink',
+    method: 'POST',
+    path: '/api/Orders/outForDelivery/{orderId}',
+    access: 'Pharmacy (JWT)',
+    summary: 'Moves an order to Out for delivery (only from Pending or Reviewing), stamps statusLastUpdated and pushes the change to that customer over SignalR.',
+    request: { headers: ['Authorization: Bearer <pharmacy token>'] },
+    responses: [
+      { status: 200, label: 'OK', body: `// SignalR → StatusChangeHub · "ReceiveNotification"
+{
+  "orderId": 412,
+  "status": "OutForDelivery",
+  "message": "Ordre #412 is out for delivery.",
+  "isRead": false,
+  "timestamp": "2025-08-02T14:05:00"
+}` },
+      { status: 400, label: 'Bad Request', body: '// the order is not Pending or Reviewing' },
+    ],
+    note: 'Status rule and the notification payload (including its original message text) are from OrderService; ids and time are illustrative.',
+  },
+  {
     id: 'wj-promo',
     projectSlug: 'wajbah',
     method: 'POST',
@@ -456,6 +603,42 @@ export const DB_SCHEMAS: readonly DbSchema[] = [
     ],
   },
   {
+    projectSlug: 'pharmalink',
+    title: 'PharmaLink · Stock, cart & orders',
+    caption: 'Stock is modelled per pharmacy and drug, so carts and order lines point at a pharmacy product, never at a drug alone.',
+    source: 'PharmaLink_API/Models/*.cs (EF Core 9)',
+    entities: [
+      { id: 'Patient', name: 'Patient', group: 'People', x: 8, y: 10, fields: [
+        { name: 'PatientId', type: 'int', key: 'PK' }, { name: 'Name', type: 'string' }, { name: 'MedicalHistory', type: 'string?' }, { name: 'Allergies', type: 'string?' }, { name: 'AccountId', type: 'string', key: 'FK', note: 'Identity account' } ] },
+      { id: 'Order', name: 'Order', group: 'Ordering', x: 40, y: 10, fields: [
+        { name: 'OrderID', type: 'int', key: 'PK' }, { name: 'Status', type: 'string', note: 'UnderReview → Reviewing → Pending → OutForDelivery → Delivered' }, { name: 'PaymentMethod', type: 'string' }, { name: 'PaymentStatus', type: 'string' },
+        { name: 'SessionId', type: 'string?', note: 'Stripe' }, { name: 'PaymentIntentId', type: 'string?', note: 'refunds' }, { name: 'TotalPrice', type: 'decimal' }, { name: 'PharmacyId', type: 'int', key: 'FK' }, { name: 'PatientId', type: 'int', key: 'FK' } ] },
+      { id: 'OrderDetail', name: 'OrderDetail', group: 'Ordering', x: 72, y: 10, fields: [
+        { name: 'OrderDetailId', type: 'int', key: 'PK' }, { name: 'OrderId', type: 'int', key: 'FK' }, { name: 'DrugId', type: 'int', key: 'FK' }, { name: 'PharmacyId', type: 'int', key: 'FK' }, { name: 'Quantity', type: 'int' }, { name: 'Price', type: 'decimal' } ] },
+      { id: 'CartItem', name: 'CartItem', group: 'Ordering', x: 8, y: 58, fields: [
+        { name: 'PatientId', type: 'int', key: 'PK, FK' }, { name: 'DrugId', type: 'int', key: 'PK, FK' }, { name: 'PharmacyId', type: 'int', key: 'FK' }, { name: 'Quantity', type: 'int' }, { name: 'Price', type: 'decimal' } ] },
+      { id: 'PharmacyProduct', name: 'PharmacyProduct', group: 'Stock', x: 40, y: 58, fields: [
+        { name: 'DrugId', type: 'int', key: 'PK, FK' }, { name: 'PharmacyId', type: 'int', key: 'PK, FK' }, { name: 'Price', type: 'decimal' }, { name: 'QuantityAvailable', type: 'int' }, { name: 'Status', type: 'Product_Status' } ] },
+      { id: 'Pharmacy', name: 'Pharmacy', group: 'Stock', x: 72, y: 58, fields: [
+        { name: 'PharmacyID', type: 'int', key: 'PK' }, { name: 'Name', type: 'string' }, { name: 'Latitude / Longitude', type: 'double?' }, { name: 'StartHour / EndHour', type: 'TimeOnly?' }, { name: 'Status', type: 'Pharmacy_Status', note: 'Pending by default' } ] },
+      { id: 'Drug', name: 'Drug', group: 'Catalog', x: 40, y: 100, fields: [
+        { name: 'DrugID', type: 'int', key: 'PK' }, { name: 'CommonName', type: 'string?' }, { name: 'Category', type: 'string?' }, { name: 'ActiveIngredient', type: 'string?' }, { name: 'AlternativesGpID', type: 'int', note: 'groups alternatives' }, { name: 'Contraindications', type: 'string?' } ] },
+      { id: 'PatientFavoriteDrug', name: 'PatientFavoriteDrug', group: 'People', x: 8, y: 100, fields: [
+        { name: 'PatientId', type: 'int', key: 'PK, FK' }, { name: 'DrugId', type: 'int', key: 'PK, FK' } ] },
+    ],
+    relations: [
+      { from: 'Patient', to: 'Order', cardinality: '1:N', label: 'places' },
+      { from: 'Order', to: 'OrderDetail', cardinality: '1:N', label: 'contains' },
+      { from: 'Patient', to: 'CartItem', cardinality: '1:N', label: 'holds' },
+      { from: 'PharmacyProduct', to: 'CartItem', cardinality: '1:N', label: 'added as' },
+      { from: 'PharmacyProduct', to: 'OrderDetail', cardinality: '1:N', label: 'sold as' },
+      { from: 'Pharmacy', to: 'PharmacyProduct', cardinality: '1:N', label: 'stocks' },
+      { from: 'Drug', to: 'PharmacyProduct', cardinality: '1:N', label: 'offered as' },
+      { from: 'Patient', to: 'PatientFavoriteDrug', cardinality: '1:N', label: 'saves' },
+      { from: 'Pharmacy', to: 'Order', cardinality: '1:N', label: 'receives' },
+    ],
+  },
+  {
     projectSlug: 'wajbah',
     title: 'Wajbaah · Two stores',
     caption: 'Relational marketplace data in SQL Server (EF Core); chat conversations as documents in MongoDB.',
@@ -502,10 +685,11 @@ export const TECH_NODES: readonly TechNode[] = [
   { id: 'dotnet', label: '.NET', group: 'backend', role: 'Runtime and ecosystem behind the C# services and their test projects.' },
   { id: 'fastapi', label: 'FastAPI', group: 'backend', role: 'Production APIs for EXBY.eg, @Job and EXBY.ai; the Quran Similarities backend.' },
   { id: 'rest', label: 'REST APIs', group: 'backend', role: 'Resource design, paging envelopes, status codes and error contracts.' },
-  { id: 'signalr', label: 'SignalR', group: 'backend', role: 'Live reporting pushed to the Wajbaah admin dashboard.' },
+  { id: 'signalr', label: 'SignalR', group: 'backend', role: 'Live orders and status notifications in PharmaLink; live reporting in Wajbaah.' },
   { id: 'websockets', label: 'WebSockets', group: 'backend', role: 'Real-time updates such as KYC status tracking.' },
   { id: 'oauth2', label: 'OAuth2', group: 'backend', role: 'Google, Facebook and LinkedIn social login on @Job.' },
   { id: 'jwt', label: 'JWT', group: 'backend', role: 'Access tokens with permission claims and rotating refresh tokens.' },
+  { id: 'stripe', label: 'Stripe', group: 'backend', role: 'Checkout sessions, signed webhooks and refunds in PharmaLink; orders exist only after payment succeeds.' },
   { id: 'sqlserver', label: 'SQL Server', group: 'data', role: 'Relational core of Energy Home and Wajbaah: schema design, indexes, concurrency.' },
   { id: 'mysql', label: 'MySQL', group: 'data', role: 'Backend database for EXBY.ai trade analytics.' },
   { id: 'efcore', label: 'EF Core', group: 'data', role: 'Code-first models, configurations, migrations and seeding.' },
@@ -527,7 +711,7 @@ export const TECH_NODES: readonly TechNode[] = [
 
 /** Undirected links: technologies that are used together. */
 export const TECH_LINKS: readonly (readonly [string, string])[] = [
-  ['csharp', 'aspnet'], ['csharp', 'dotnet'], ['dotnet', 'aspnet'], ['aspnet', 'efcore'], ['efcore', 'sqlserver'], ['aspnet', 'jwt'], ['aspnet', 'signalr'],
+  ['csharp', 'aspnet'], ['csharp', 'dotnet'], ['dotnet', 'aspnet'], ['aspnet', 'efcore'], ['efcore', 'sqlserver'], ['aspnet', 'jwt'], ['aspnet', 'stripe'], ['stripe', 'signalr'], ['aspnet', 'signalr'],
   ['aspnet', 'rest'], ['aspnet', 'clean'], ['aspnet', 'repo'], ['aspnet', 'testing'], ['clean', 'solid'], ['repo', 'efcore'], ['aspnet', 'mongodb'],
   ['python', 'fastapi'], ['fastapi', 'rest'], ['fastapi', 'sqlalchemy'], ['fastapi', 'mysql'], ['fastapi', 'oauth2'], ['fastapi', 'openai'],
   ['fastapi', 'docker'], ['sqlalchemy', 'arabic'], ['python', 'arabic'], ['openai', 'rag'], ['gemini', 'rag'], ['arabic', 'rag'],
@@ -537,33 +721,34 @@ export const TECH_LINKS: readonly (readonly [string, string])[] = [
 
 /** Which featured projects / products each technology appears in (by display name). */
 export const TECH_USED_IN: Readonly<Record<string, readonly string[]>> = {
-  csharp: ['Energy Home', 'Wajbaah', 'PharmaLink'],
+  csharp: ['Energy Home', 'PharmaLink', 'Wajbaah'],
   python: ['Quran Similarities', 'EXBY.eg', '@Job', 'EXBY.ai'],
-  typescript: ['Energy Home', 'Quran Similarities', 'EXBY.eg', '@Job'],
+  typescript: ['Energy Home', 'PharmaLink', 'Quran Similarities', 'EXBY.eg', '@Job'],
   javascript: ['E-Commerce demo'],
-  aspnet: ['Energy Home', 'Wajbaah', 'PharmaLink'],
-  dotnet: ['Energy Home', 'Wajbaah', 'PharmaLink'],
+  aspnet: ['Energy Home', 'PharmaLink', 'Wajbaah'],
+  dotnet: ['Energy Home', 'PharmaLink', 'Wajbaah'],
   fastapi: ['Quran Similarities', 'EXBY.eg', '@Job', 'EXBY.ai'],
-  rest: ['Energy Home', 'Quran Similarities', 'Wajbaah', '@Job', 'EXBY.eg'],
-  signalr: ['Wajbaah'],
+  rest: ['Energy Home', 'PharmaLink', 'Quran Similarities', 'Wajbaah', '@Job', 'EXBY.eg'],
+  signalr: ['PharmaLink', 'Wajbaah'],
   websockets: ['Real-estate tokenization platform'],
   oauth2: ['@Job'],
-  jwt: ['Energy Home', 'Wajbaah'],
-  sqlserver: ['Energy Home', 'Wajbaah', 'PharmaLink'],
+  jwt: ['Energy Home', 'PharmaLink', 'Wajbaah'],
+  sqlserver: ['Energy Home', 'PharmaLink', 'Wajbaah'],
   mysql: ['EXBY.ai'],
-  efcore: ['Energy Home', 'Wajbaah'],
+  efcore: ['Energy Home', 'PharmaLink', 'Wajbaah'],
   sqlalchemy: ['Quran Similarities'],
   mongodb: ['Wajbaah'],
-  angular: ['Energy Home', 'Quran Similarities', 'EXBY.eg', '@Job', 'PharmaLink'],
+  angular: ['Energy Home', 'PharmaLink', 'Quran Similarities', 'EXBY.eg', '@Job'],
   openai: ['Quran Similarities', 'EXBY.ai'],
-  gemini: ['Quran Similarities'],
+  gemini: ['Quran Similarities', 'PharmaLink (team)'],
   rag: ['Quran Similarities'],
   arabic: ['Quran Similarities', 'Energy Home (bilingual)'],
   clean: ['Energy Home', 'ITI applications'],
   solid: ['Energy Home', 'ITI applications'],
-  repo: ['Wajbaah'],
+  repo: ['PharmaLink', 'Wajbaah'],
   testing: ['Energy Home'],
   docker: ['Quran Similarities'],
   git: ['All projects'],
+  stripe: ['PharmaLink'],
   firebase: ['CV skill'],
 };

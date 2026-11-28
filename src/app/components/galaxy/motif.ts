@@ -6,6 +6,11 @@ const STATE_DOTS = STATES.map((s, i) => {
   const a = (i / STATES.length) * Math.PI * 2 - Math.PI / 2;
   return { s, x: 200 + Math.cos(a) * 150, y: 200 + Math.sin(a) * 150, last: i === STATES.length - 1 };
 });
+const PHARMA_STATES = ['Under review', 'Reviewing', 'Pending', 'Out for delivery', 'Delivered'];
+const PHARMA_DOTS = PHARMA_STATES.map((s, i) => {
+  const a = (i / PHARMA_STATES.length) * Math.PI * 2 - Math.PI / 2;
+  return { s, x: 200 + Math.cos(a) * 140, y: 200 + Math.sin(a) * 140, last: i === PHARMA_STATES.length - 1 };
+});
 const VERSE_DOTS = Array.from({ length: 24 }, (_, i) => {
   const a = (i / 24) * Math.PI * 2;
   return { x: 200 + Math.cos(a) * 122, y: 200 + Math.sin(a) * 122, major: i % 6 === 0 };
@@ -64,6 +69,28 @@ const VERSE_DOTS = Array.from({ length: 24 }, (_, i) => {
           <text x="200" y="285" text-anchor="middle" [attr.fill]="theme().accent" class="font-mono text-[11px] tracking-[0.3em]">≥ 70% SIMILAR</text>
         </svg>
       }
+      @case ('pharmacy') {
+        <svg viewBox="0 0 400 400" class="h-full w-full">
+          <circle cx="200" cy="200" r="140" fill="none" [attr.stroke]="theme().accent" stroke-opacity=".18" />
+          <circle cx="200" cy="200" r="104" fill="none" [attr.stroke]="theme().accent2" stroke-opacity=".22" stroke-dasharray="2 7" [style]="spin(55, true)" />
+          <g [style]="spin(40)">
+            @for (d of pharmaDots; track d.s) {
+              <circle [attr.cx]="d.x" [attr.cy]="d.y" r="6" [attr.fill]="d.last ? theme().accent : '#10182B'" [attr.stroke]="theme().accent" />
+            }
+          </g>
+          <!-- capsule -->
+          <g transform="rotate(-35 200 200)">
+            <rect x="140" y="176" width="120" height="48" rx="24" fill="none" [attr.stroke]="theme().accent" stroke-width="1.8" />
+            <path d="M200 176 h36 a24 24 0 0 1 0 48 h-36 z" [attr.fill]="theme().accent + '30'" />
+            <path d="M200 176 h-36 a24 24 0 0 0 0 48 h36 z" [attr.fill]="theme().accent2 + '20'" />
+            <line x1="200" y1="176" x2="200" y2="224" [attr.stroke]="theme().accent" stroke-width="1.2" stroke-opacity=".7" />
+          </g>
+          <!-- live notification pulse -->
+          <circle cx="262" cy="138" r="7" [attr.fill]="theme().accent" [style.filter]="'drop-shadow(0 0 8px ' + theme().accent + ')'" />
+          <circle cx="262" cy="138" r="7" fill="none" [attr.stroke]="theme().accent" [style.animation]="reduced() ? null : 'pulse-ring 2s ease-out infinite'" style="transform-box: fill-box; transform-origin: center" />
+          <text x="200" y="320" text-anchor="middle" [attr.fill]="theme().accent" class="font-mono text-[11px] tracking-[0.3em]">LIVE ORDERS</text>
+        </svg>
+      }
       @default {
         <svg viewBox="0 0 400 400" class="h-full w-full">
           <circle cx="200" cy="200" r="150" fill="none" [attr.stroke]="theme().accent" stroke-opacity=".16" />
@@ -89,6 +116,7 @@ export class Motif {
   readonly reduced = input(false);
   protected readonly stateDots = STATE_DOTS;
   protected readonly verseDots = VERSE_DOTS;
+  protected readonly pharmaDots = PHARMA_DOTS;
 
   protected spin(s: number, rev = false): string {
     return this.reduced() ? '' : `animation: spin-slow ${s}s linear infinite${rev ? ' reverse' : ''}; transform-origin: 200px 200px;`;

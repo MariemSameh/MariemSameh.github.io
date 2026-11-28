@@ -39,14 +39,6 @@ export const PROFESSIONAL_PRODUCTS: readonly ProfessionalProduct[] = [
 
 export const SIDE_PROJECTS: readonly SideProject[] = [
   {
-    name: 'PharmaLink',
-    context: 'ITI graduation project · team of 5',
-    description: 'An AI-powered, multi-role pharmacy management platform.',
-    stack: ['ASP.NET Core', 'Angular', 'SQL Server'],
-    repoUrl: null,
-    liveUrl: null,
-  },
-  {
     name: 'E-Commerce demo',
     context: 'ITI team project · 2 people',
     description:

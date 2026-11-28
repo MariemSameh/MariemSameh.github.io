@@ -105,7 +105,7 @@ export interface ProjectTheme {
   readonly accent2: string;
   readonly glow: string;
   /** Short name of the world's motif, rendered as an SVG emblem. */
-  readonly motif: 'commerce' | 'verses' | 'kitchen';
+  readonly motif: 'commerce' | 'verses' | 'kitchen' | 'pharmacy';
 }
 
 export interface Project {
@@ -134,6 +134,8 @@ export interface Project {
   readonly repoUrl: MaybeUrl;
   /** Shown when the repository exists but cannot be linked (private / team-hosted). */
   readonly repoNote?: string;
+  /** Separate frontend repository, when the project has one. */
+  readonly frontendRepoUrl?: string;
   readonly liveUrl: MaybeUrl;
   readonly sourceNote?: string;
 }

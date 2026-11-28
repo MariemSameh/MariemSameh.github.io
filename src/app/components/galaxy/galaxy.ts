@@ -23,12 +23,12 @@ import { ProjectWorld } from './project-world';
           [center]="true"
           lead="Each project is its own world with its own light. Travel to one, then open the full case study: the problem, the architecture, the decisions and real screens."
         >
-          <ng-container title>Three worlds I built <span class="text-gradient">from the schema up.</span></ng-container>
+          <ng-container title>Four worlds I built <span class="text-gradient">from the schema up.</span></ng-container>
         </app-chapter-heading>
 
         <nav aria-label="Project worlds" class="relative mx-auto mt-14 max-w-5xl">
           <div aria-hidden="true" class="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-gradient-to-r from-transparent via-mist/25 to-transparent"></div>
-          <ol class="relative grid grid-cols-3 gap-3">
+          <ol class="relative grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-4">
             @for (p of projects; track p.slug; let i = $index) {
               <li class="flex justify-center">
                 <button type="button" (click)="travel(p.slug)" (pointerenter)="hover()" class="group flex flex-col items-center gap-3 text-center" data-cursor="Travel">

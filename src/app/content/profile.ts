@@ -5,7 +5,7 @@ export const PROFILE: Profile = {
   fullName: 'Mariem Sameh Salah',
   shortName: 'Mariem Sameh',
   title: 'Software Engineer',
-  specialty: 'Backend Development',
+  specialty: 'Full-Stack Development',
   location: 'Giza, Egypt',
   phone: '+201151977795',
   email: 'maryamsameh61@gmail.com',
@@ -13,7 +13,7 @@ export const PROFILE: Profile = {
   summary:
     'Software Engineer experienced in developing full-stack web applications, REST APIs, and AI-integrated products. Hands-on experience with backend services, database-driven systems, frontend integration, and third-party services using C#, ASP.NET Core, and Angular. Interested in building reliable software products and practical AI-powered solutions.',
   intro:
-    'I design the data model, build the API, and wire up everything that has to stay true underneath the interface: authentication, payments, permissions, state machines, and increasingly the AI layer on top.',
+    'I build products end to end: the data model, the API, and the Angular interface people use, plus everything that has to stay true underneath it: authentication, payments, permissions, real-time updates, and increasingly the AI layer on top.',
   photo: {
     src: '/images/mariem-1100.webp',
     srcSmall: '/images/mariem-640.webp',

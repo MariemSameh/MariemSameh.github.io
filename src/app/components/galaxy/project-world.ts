@@ -106,7 +106,10 @@ import { Motif } from './motif';
               <a [href]="p.liveUrl" target="_blank" rel="noopener noreferrer" class="btn" data-cursor="Visit">Live app <app-icon [icon]="I.ArrowUpRight" [size]="15" /></a>
             }
             @if (p.repoUrl) {
-              <a [href]="p.repoUrl" target="_blank" rel="noopener noreferrer" class="btn" data-cursor="Code"><app-github-icon [size]="15" /> Repository <app-icon [icon]="I.ExternalLink" [size]="13" /></a>
+              <a [href]="p.repoUrl" target="_blank" rel="noopener noreferrer" class="btn" data-cursor="Code"><app-github-icon [size]="15" /> {{ p.frontendRepoUrl ? 'API repo' : 'Repository' }} <app-icon [icon]="I.ExternalLink" [size]="13" /></a>
+              @if (p.frontendRepoUrl) {
+                <a [href]="p.frontendRepoUrl" target="_blank" rel="noopener noreferrer" class="btn" data-cursor="Code"><app-github-icon [size]="15" /> Frontend repo <app-icon [icon]="I.ExternalLink" [size]="13" /></a>
+              }
             } @else if (p.repoNote) {
               <span class="inline-flex items-center gap-2 text-xs text-mist"><app-icon [icon]="I.Lock" [size]="13" /> {{ p.repoNote }}</span>
             }
