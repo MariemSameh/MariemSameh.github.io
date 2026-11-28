@@ -1,76 +1,39 @@
-import type { SkillGroup } from './models';
-import { ICONS } from '../core/icons/icons';
+import type { SkillLayer } from './models';
 
-export const SKILL_GROUPS: readonly SkillGroup[] = [
+/**
+ * Skills as the layers of a system. Names that also appear in a project's
+ * `stack` light up that project in the interactive expertise map.
+ * Source: CV skills + technologies verified in the repositories.
+ */
+export const SKILL_LAYERS: readonly SkillLayer[] = [
   {
-    id: 'backend',
-    title: 'Backend Development',
-    caption: 'Where I spend most of my time: APIs, business logic and the plumbing between them.',
-    icon: ICONS.Server,
-    span: 'wide',
-    items: [
-      { name: 'C#', monogram: 'C#' },
-      { name: 'ASP.NET Core', brand: 'dotnet' },
-      { name: 'ASP.NET Core Web API', brand: 'dotnet' },
-      { name: 'Entity Framework Core', monogram: 'EF' },
-      { name: 'FastAPI', brand: 'fastapi' },
-      { name: 'Python', brand: 'python' },
-    ],
+    id: 'interface',
+    name: 'Interface',
+    caption: 'What people touch',
+    skills: ['Angular', 'TypeScript', 'JavaScript', 'HTML5', 'CSS3', 'RTL / i18n'],
   },
   {
-    id: 'databases',
-    title: 'Databases',
-    caption: 'Relational and document models, and choosing the right one.',
-    icon: ICONS.Database,
-    span: 'tall',
-    items: [
-      { name: 'SQL Server', monogram: 'SQL' },
-      { name: 'MySQL', brand: 'mysql' },
-      { name: 'MongoDB', brand: 'mongodb' },
-    ],
+    id: 'api',
+    name: 'APIs & services',
+    caption: 'Where the rules live',
+    skills: ['C#', 'ASP.NET Core', 'Python', 'FastAPI', 'REST APIs', 'SignalR', 'WebSockets', 'OAuth2', 'JWT'],
   },
   {
-    id: 'frontend',
-    title: 'Frontend',
-    caption: 'Building the screens that sit on top of my APIs.',
-    icon: ICONS.Monitor,
-    span: 'regular',
-    items: [
-      { name: 'Angular', brand: 'angular' },
-      { name: 'TypeScript', brand: 'typescript' },
-      { name: 'JavaScript', brand: 'javascript' },
-      { name: 'HTML5', brand: 'html5' },
-      { name: 'CSS3', brand: 'css' },
-    ],
+    id: 'data',
+    name: 'Data',
+    caption: 'What has to stay true',
+    skills: ['SQL Server', 'MySQL', 'MongoDB', 'SQLite', 'Entity Framework Core', 'SQLAlchemy'],
   },
   {
-    id: 'tools',
-    title: 'Tools',
-    caption: 'My everyday workbench.',
-    icon: ICONS.Wrench,
-    span: 'regular',
-    items: [
-      { name: 'Git', brand: 'git' },
-      { name: 'GitHub', brand: 'github' },
-      { name: 'Visual Studio', monogram: 'VS' },
-      { name: 'VS Code', monogram: '</>' },
-    ],
+    id: 'ai',
+    name: 'AI',
+    caption: 'What makes it smarter',
+    skills: ['OpenAI API', 'Gemini API', 'RAG', 'Arabic text processing'],
   },
   {
-    id: 'concepts',
-    title: 'Core Concepts',
-    caption: 'The engineering ideas that shape how I structure code.',
-    icon: ICONS.Braces,
-    span: 'full',
-    items: [
-      { name: 'RESTful APIs', monogram: '{ }' },
-      { name: 'SOLID Principles', monogram: 'S' },
-      { name: 'Object-Oriented Programming', monogram: 'OOP' },
-      { name: 'Dependency Injection', monogram: 'DI' },
-      { name: 'Repository Pattern', monogram: 'RP' },
-      { name: 'Authentication & Authorization', monogram: 'Au' },
-      { name: 'JWT', brand: 'jwt' },
-      { name: 'LINQ', monogram: 'LQ' },
-    ],
+    id: 'craft',
+    name: 'Craft',
+    caption: 'How it is held together',
+    skills: ['Clean Architecture', 'SOLID', 'Repository Pattern', 'Automated testing', 'Docker', 'Git', 'Firebase'],
   },
 ];

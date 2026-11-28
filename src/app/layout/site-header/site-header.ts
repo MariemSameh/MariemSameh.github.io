@@ -1,138 +1,124 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  DestroyRef,
-  ElementRef,
-  afterNextRender,
-  effect,
-  inject,
-  signal,
-  viewChild,
-} from '@angular/core';
-import { DOCUMENT } from '@angular/common';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, afterNextRender, effect, inject, signal, viewChild } from '@angular/core';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { LucideDynamicIcon } from '@lucide/angular';
 import { filter } from 'rxjs';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NAV_ITEMS, PROFILE } from '../../content/profile';
+import { ICONS } from '../../core/icons/icons';
+import { MagneticDirective } from '../../core/motion/magnetic.directive';
+import { MotionService } from '../../core/motion/motion.service';
 import { SectionNavService } from '../../core/navigation/section-nav.service';
 import { SocialIcon } from '../../shared/social-icon/social-icon';
-import { ICONS } from '../../core/icons/icons';
 
 @Component({
   selector: 'app-site-header',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [LucideDynamicIcon, RouterLink, SocialIcon],
+  imports: [RouterLink, LucideDynamicIcon, SocialIcon, MagneticDirective],
   host: {
     class: 'fixed inset-x-0 top-0 z-50 block',
     '(document:keydown.escape)': 'close()',
   },
   template: `
-    <a href="#main" class="sr-only-focusable btn btn-primary fixed top-3 left-3 z-[70]">Skip to content</a>
+    <a href="#main" class="sr-only-focusable btn btn-ember fixed top-3 left-3 z-[70]"><span>Skip to content</span></a>
 
-    <div class="container-x pt-3 sm:pt-4">
-      <nav
-        aria-label="Primary"
-        class="flex h-14 items-center justify-between rounded-full pr-2 pl-3 transition-all duration-500 sm:h-16 sm:pl-4"
-        [class]="scrolled() || open() ? 'glass shadow-[0_20px_50px_-25px_rgb(0_0_0/0.8)]' : 'border border-transparent'"
-      >
-        <a routerLink="/" class="group flex items-center gap-3" (click)="onBrand($event)" aria-label="Mariem Sameh, home">
-          <span
-            class="grid size-9 place-items-center rounded-full border border-brass/40 bg-brass/10 font-display text-lg leading-none text-brass italic transition duration-500 group-hover:rotate-[-8deg] group-hover:bg-brass group-hover:text-ink-950"
-            aria-hidden="true"
-            >m</span
-          >
-          <span class="hidden text-[0.95rem] font-medium tracking-tight text-paper sm:inline">{{ profile.fullName }}</span>
+    <div
+      class="transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]"
+      [class]="hidden() && !open() ? '-translate-y-full' : 'translate-y-0'"
+    >
+      <div class="container-x flex h-16 items-center justify-between sm:h-20">
+        <a routerLink="/" (click)="onBrand($event)" class="group flex items-center gap-3 text-snow mix-blend-difference" aria-label="Mariem Sameh, home">
+          <span class="display display-i text-[1.7rem] leading-none transition-transform duration-700 group-hover:rotate-[-8deg]">ms</span>
+          <span class="hidden h-4 w-px bg-current/30 sm:block"></span>
+          <span class="hidden font-mono text-[0.68rem] tracking-[0.16em] uppercase sm:block">{{ profile.title }}</span>
         </a>
 
-        <ul class="hidden items-center gap-1 md:flex">
-          @for (item of nav; track item.id) {
-            <li>
-              <a
-                [href]="'/#' + item.id"
-                (click)="sections.go(item.id, $event)"
-                class="relative rounded-full px-4 py-2 text-sm transition-colors duration-300"
-                [class]="sections.activeId() === item.id ? 'text-paper' : 'text-fog hover:text-paper'"
-                [attr.aria-current]="sections.activeId() === item.id ? 'location' : null"
-              >
-                @if (sections.activeId() === item.id) {
-                  <span class="absolute inset-0 -z-10 rounded-full bg-white/[0.06] ring-1 ring-white/10"></span>
-                }
-                {{ item.label }}
-              </a>
-            </li>
-          }
-        </ul>
+        <nav aria-label="Primary" class="hidden xl:block">
+          <ul class="flex items-center gap-1 rounded-full border border-white/10 bg-night/60 p-1 backdrop-blur-md">
+            @for (item of nav; track item.id) {
+              <li>
+                <a
+                  [href]="'/#' + item.id"
+                  (click)="sections.go(item.id, $event)"
+                  class="relative block rounded-full px-4 py-2 text-[0.82rem] transition-colors duration-300"
+                  [class]="sections.activeId() === item.id ? 'bg-snow text-night' : 'text-mist hover:text-snow'"
+                  [attr.aria-current]="sections.activeId() === item.id ? 'location' : null"
+                  >{{ item.label }}</a
+                >
+              </li>
+            }
+          </ul>
+        </nav>
 
         <div class="flex items-center gap-2">
           <a
+            appMagnetic
             [href]="profile.cvUrl"
             [attr.download]="profile.cvFileName"
-            class="btn btn-ghost hidden !min-h-10 !px-4 text-sm lg:inline-flex"
+            class="btn btn-line hidden !min-h-10 !px-5 text-[0.82rem] text-snow md:inline-flex"
           >
-            <svg [lucideIcon]="ico.Download" [size]="16"></svg>
-            CV
+            <svg [lucideIcon]="ico.Download" [size]="15"></svg><span>CV</span>
           </a>
           <button
             type="button"
-            class="icon-btn md:hidden"
+            class="btn btn-ember !min-h-10 !px-5 text-[0.82rem] xl:hidden"
             [attr.aria-expanded]="open()"
-            aria-controls="mobile-menu"
-            [attr.aria-label]="open() ? 'Close menu' : 'Open menu'"
+            aria-controls="site-menu"
             (click)="toggle()"
           >
-            @if (open()) {
-              <svg [lucideIcon]="ico.X" [size]="20"></svg>
-            } @else {
-              <svg [lucideIcon]="ico.Menu" [size]="20"></svg>
-            }
+            <span>{{ open() ? 'Close' : 'Menu' }}</span>
           </button>
         </div>
-      </nav>
+      </div>
     </div>
 
-    <!-- Mobile menu -->
+    <!-- Full-screen menu -->
     <div
-      id="mobile-menu"
+      id="site-menu"
       #panel
-      class="fixed inset-x-0 top-0 -z-10 h-dvh bg-ink-950/96 backdrop-blur-xl transition-[opacity,visibility] duration-500 md:hidden"
-      [class]="open() ? 'visible opacity-100' : 'invisible opacity-0'"
+      class="fixed inset-0 -z-10 overflow-y-auto bg-ink-900 transition-[clip-path] duration-[900ms] ease-[cubic-bezier(0.76,0,0.24,1)]"
+      [style.clip-path]="open() ? 'inset(0 0 0 0)' : 'inset(0 0 100% 0)'"
       [attr.inert]="open() ? null : ''"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Site menu"
     >
-      <div class="blueprint absolute inset-0 opacity-50" aria-hidden="true"></div>
-      <div class="container-x relative flex h-full flex-col pt-28 pb-10">
-        <p class="eyebrow mb-6">Navigate</p>
-        <ul class="space-y-1">
+      <div class="container-x flex min-h-full flex-col pt-28 pb-10">
+        <ul class="flex-1">
           @for (item of nav; track item.id; let i = $index) {
-            <li>
+            <li class="overflow-hidden border-b border-line">
               <a
                 [href]="'/#' + item.id"
                 (click)="goMobile(item.id, $event)"
-                class="group flex items-baseline gap-4 py-2.5 transition duration-500"
-                [style.transition-delay]="open() ? 60 + i * 40 + 'ms' : '0ms'"
-                [class]="open() ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'"
+                class="group flex items-baseline justify-between gap-4 py-3 transition-transform duration-[900ms] ease-[cubic-bezier(0.16,1,0.3,1)]"
+                [style.transition-delay]="open() ? 150 + i * 50 + 'ms' : '0ms'"
+                [class]="open() ? 'translate-y-0' : 'translate-y-full'"
               >
-                <span class="font-mono text-xs text-brass">0{{ i + 1 }}</span>
-                <span class="display text-4xl group-hover:text-brass">{{ item.label }}</span>
+                <span class="display text-[clamp(2.6rem,9vw,5.5rem)] text-snow transition-colors duration-500 group-hover:text-ember">{{
+                  item.label
+                }}</span>
+                <span class="font-mono text-xs text-fog">0{{ i + 1 }}</span>
               </a>
             </li>
           }
         </ul>
-        <div class="mt-auto flex flex-wrap items-center gap-3">
-          <a [href]="profile.cvUrl" [attr.download]="profile.cvFileName" class="btn btn-primary">
-            <svg [lucideIcon]="ico.Download" [size]="18"></svg> Download CV
-          </a>
-          @for (s of profile.socials; track s.id) {
-            <a
-              [href]="s.url"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="icon-btn"
-              [attr.aria-label]="s.label + ' (opens in a new tab)'"
+        <div class="mt-10 flex flex-wrap items-center justify-between gap-6">
+          <a [href]="'mailto:' + profile.email" class="link-u text-lg text-snow">{{ profile.email }}</a>
+          <div class="flex items-center gap-3">
+            <a [href]="profile.cvUrl" [attr.download]="profile.cvFileName" class="btn btn-ember"
+              ><svg [lucideIcon]="ico.Download" [size]="17"></svg><span>Download CV</span></a
             >
-              <app-social-icon [id]="s.id" />
-            </a>
-          }
+            @for (s of profile.socials; track s.id) {
+              <a
+                [href]="s.url"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="grid size-12 place-items-center rounded-full border border-white/15 text-snow transition-colors hover:border-ember hover:text-ember"
+                [attr.aria-label]="s.label + ' (opens in a new tab)'"
+              >
+                <app-social-icon [id]="s.id" />
+              </a>
+            }
+          </div>
         </div>
       </div>
     </div>
@@ -144,18 +130,23 @@ export class SiteHeader {
   protected readonly nav = NAV_ITEMS;
   protected readonly sections = inject(SectionNavService);
   private readonly router = inject(Router);
-  private readonly doc = inject(DOCUMENT);
+  private readonly motion = inject(MotionService);
   private readonly panel = viewChild.required<ElementRef<HTMLElement>>('panel');
 
-  protected readonly scrolled = signal(false);
   protected readonly open = signal(false);
+  /** Hide on scroll down, show on scroll up. */
+  protected readonly hidden = signal(false);
 
   constructor() {
     const destroyRef = inject(DestroyRef);
 
     afterNextRender(() => {
-      const onScroll = () => this.scrolled.set(window.scrollY > 24);
-      onScroll();
+      let last = window.scrollY;
+      const onScroll = () => {
+        const y = window.scrollY;
+        this.hidden.set(y > 160 && y > last);
+        last = y;
+      };
       window.addEventListener('scroll', onScroll, { passive: true });
       destroyRef.onDestroy(() => window.removeEventListener('scroll', onScroll));
     });
@@ -167,14 +158,10 @@ export class SiteHeader {
       )
       .subscribe(() => this.open.set(false));
 
-    // Lock page scroll + move focus into the menu while it is open.
     effect(() => {
       const isOpen = this.open();
-      this.doc.body.style.overflow = isOpen ? 'hidden' : '';
-      if (isOpen) {
-        // Wait for the view to drop 'inert' before focusing.
-        setTimeout(() => this.panel().nativeElement.querySelector<HTMLElement>('a')?.focus(), 50);
-      }
+      this.motion.lockScroll(isOpen);
+      if (isOpen) setTimeout(() => this.panel().nativeElement.querySelector<HTMLElement>('a')?.focus(), 60);
     });
   }
 
@@ -187,18 +174,16 @@ export class SiteHeader {
   }
 
   protected goMobile(id: string, event: Event): void {
-    this.close();
-    // Wait a frame so the scroll lock is released before scrolling.
     event.preventDefault();
-    requestAnimationFrame(() => this.sections.go(id));
+    this.close();
+    setTimeout(() => this.sections.go(id), 80);
   }
 
   protected onBrand(event: Event): void {
     this.close();
-    const onHome = this.router.url.split('#')[0] === '/';
-    if (onHome) {
+    if (this.router.url.split('#')[0] === '/') {
       event.preventDefault();
-      window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      this.motion.scrollToTop();
       history.replaceState(history.state, '', '/');
     }
   }

@@ -1,40 +1,21 @@
 import type { AboutContent } from './models';
-import { ICONS } from '../core/icons/icons';
 
 export const ABOUT: AboutContent = {
-  lead: 'I studied Computer Science and Artificial Intelligence, then sharpened my craft building real products, and I have kept building ever since.',
+  lead: 'I like the part of software nobody sees, and I like making it visible.',
   paragraphs: [
-    'I started with C# and ASP.NET Core and fell for the backend: the parts of a product nobody sees but everybody depends on. Designing a schema, shaping an API contract and deciding where a rule belongs are the problems I enjoy most.',
-    'Through intensive full-stack training at ITI and production work since then, I learned to carry a feature all the way through: data model, endpoints, authentication, and the Angular screen a person finally touches.',
-    'Lately I have been exploring how AI fits into everyday software. That means retrieval, language models and practical features that make an application more useful, not just more impressive.',
+    'I studied Computer Science and Artificial Intelligence at Fayoum University, where my team’s graduation project, Wajbah, earned an A+. Six months of full-stack .NET training at ITI turned that foundation into a habit of shipping: schema, API, interface, tests.',
+    'Since September 2025 I have been a software engineer at STONE Middle East, building FastAPI services and Angular dashboards for trade, talent and real-estate platforms: payments, OAuth, role-based access, and AI-generated insights.',
+    'Outside work I build the things I wish existed: an AI tool that helps people memorize the Quran by testing them on the verses they are most likely to confuse, and a bilingual store with everything a real shop needs, from checkout to the staff workspace.',
   ],
   principles: [
-    {
-      icon: ICONS.Compass,
-      title: 'Understand before building',
-      body: 'I start with the problem and the people behind it, then the data, and only then the code.',
-    },
-    {
-      icon: ICONS.Layers,
-      title: 'Clear boundaries',
-      body: 'Layered architecture, SOLID and dependency injection keep systems easy to change and reason about.',
-    },
-    {
-      icon: ICONS.ShieldCheck,
-      title: 'Secure by default',
-      body: 'Authentication, authorization and validation are part of the design, not an afterthought.',
-    },
-    {
-      icon: ICONS.Sparkles,
-      title: 'Always learning',
-      body: 'New tools are exciting, but I learn them properly before I claim them.',
-    },
+    { title: 'Model first', body: 'A clear schema and an honest API contract make every later screen easier.' },
+    { title: 'Server is the source of truth', body: 'Prices, permissions and state transitions are decided where they can’t be tampered with.' },
+    { title: 'Arabic is not an afterthought', body: 'RTL layouts, normalized Arabic text, bilingual content: designed in from day one.' },
+    { title: 'Prove it works', body: 'Unit, integration and end-to-end tests are part of the feature, not a follow-up.' },
   ],
-  exploring: ['LLM-powered features', 'Retrieval-augmented generation', 'Clean Architecture', 'Real-time apps with SignalR'],
   facts: [
-    { label: 'Based in', value: 'Giza, Egypt' },
-    { label: 'Degree', value: 'B.Sc. Computer & AI' },
-    { label: 'Trained at', value: 'ITI · Full-Stack .NET' },
-    { label: 'Languages', value: 'Arabic · English' },
+    { value: 'Giza', label: 'Egypt' },
+    { value: 'Arabic', label: 'Native' },
+    { value: 'English', label: 'Professional working' },
   ],
 };

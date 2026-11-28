@@ -1,85 +1,81 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { LucideDynamicIcon } from '@lucide/angular';
 import { ABOUT } from '../../content/about';
+import { PROFILE } from '../../content/profile';
+import { ParallaxDirective } from '../../core/motion/parallax.directive';
 import { RevealDirective } from '../../core/motion/reveal.directive';
-import { SpotlightDirective } from '../../core/motion/spotlight.directive';
-import { SectionHeading } from '../../shared/section-heading/section-heading';
 
+/** The one light "paper" spread on the site: an editorial break in the dark rhythm. */
 @Component({
   selector: 'app-about',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SectionHeading, RevealDirective, SpotlightDirective, LucideDynamicIcon],
-  host: { class: 'block' },
+  imports: [RevealDirective, ParallaxDirective],
+  host: { class: 'relative z-10 block' },
   template: `
-    <section id="about" aria-labelledby="about-title" class="relative py-24 md:py-36">
+    <section id="about" aria-labelledby="about-title" class="rounded-t-[2rem] bg-paper py-28 text-paper-ink md:rounded-t-[2.5rem] md:py-40">
       <div class="container-x">
-        <app-section-heading
-          index="01"
-          path="/about"
-          title="Engineer by training,"
-          accentWord="builder by nature."
-          headingId="about-title"
-        />
+        <div class="flex items-center justify-between border-b border-paper-ink/15 pb-5 font-mono text-[0.7rem] tracking-[0.16em] uppercase">
+          <span>About</span>
+          <span class="text-paper-muted">{{ profile.fullName }} · {{ profile.location }}</span>
+        </div>
 
-        <div class="grid gap-14 lg:grid-cols-12 lg:gap-10">
-          <!-- Left: lead + facts (sticky on desktop) -->
-          <aside class="lg:col-span-5">
-            <div class="lg:sticky lg:top-28">
-              <blockquote appReveal class="relative pl-6">
-                <span
-                  class="absolute top-1 bottom-1 left-0 w-px bg-gradient-to-b from-brass via-brass/40 to-transparent"
-                  aria-hidden="true"
-                ></span>
-                <p class="display text-[clamp(1.5rem,2.6vw,2.1rem)] leading-[1.25] text-paper/95">{{ about.lead }}</p>
-              </blockquote>
-
-              <dl appReveal stagger class="mt-10 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line">
-                @for (fact of about.facts; track fact.label) {
-                  <div data-reveal class="bg-ink-950 p-5">
-                    <dt class="eyebrow !text-[0.65rem]">{{ fact.label }}</dt>
-                    <dd class="mt-2 text-[0.95rem] text-paper">{{ fact.value }}</dd>
-                  </div>
-                }
-              </dl>
+        <div class="mt-14 grid gap-14 lg:grid-cols-12 lg:gap-10">
+          <!-- Portrait -->
+          <figure class="lg:col-span-4">
+            <div appReveal="clip" class="relative aspect-[4/5] overflow-hidden rounded-[1.5rem] bg-paper-2">
+              <img
+                appParallax="6"
+                [parallaxScale]="1.12"
+                [src]="profile.photo.close"
+                [alt]="profile.photo.alt"
+                width="700"
+                height="875"
+                loading="lazy"
+                decoding="async"
+                class="h-full w-full object-cover"
+              />
             </div>
-          </aside>
+            <figcaption class="mt-4 flex justify-between font-mono text-[0.68rem] tracking-[0.14em] text-paper-muted uppercase">
+              <span>Software Engineer</span><span>Giza</span>
+            </figcaption>
+          </figure>
 
-          <!-- Right: story, principles, exploring -->
-          <div class="lg:col-span-7 lg:pl-8">
-            <div appReveal stagger class="space-y-6 text-[1.08rem] leading-[1.8] text-mist">
+          <!-- Story -->
+          <div class="lg:col-span-8 lg:pl-10">
+            <h2 id="about-title" appReveal="lines" class="display text-[clamp(2.5rem,5.6vw,5.4rem)]">
+              {{ about.lead }}
+            </h2>
+            <div class="mt-12 grid gap-8 md:grid-cols-2">
               @for (p of about.paragraphs; track $index) {
-                <p data-reveal>{{ p }}</p>
+                <p
+                  appReveal
+                  [revealDelay]="$index * 0.06"
+                  class="leading-[1.75] text-paper-ink/80"
+                  [class]="$first ? 'text-[1.2rem] md:col-span-2 md:max-w-3xl' : 'text-[1.02rem]'"
+                >
+                  {{ p }}
+                </p>
               }
             </div>
 
-            <h3 class="eyebrow mt-16 mb-6">How I approach problems</h3>
-            <ul appReveal stagger class="grid gap-4 sm:grid-cols-2">
+            <h3 class="eyebrow mt-20 text-paper-muted">How I work</h3>
+            <ol appReveal="stagger" class="mt-6 grid border-t border-paper-ink/15 sm:grid-cols-2">
               @for (pr of about.principles; track pr.title; let i = $index) {
-                <li data-reveal appSpotlight class="surface overflow-hidden p-6">
-                  <div class="relative z-10">
-                    <div class="mb-5 flex items-center justify-between">
-                      <span class="grid size-10 place-items-center rounded-xl border border-brass/25 bg-brass/10 text-brass">
-                        <svg [lucideIcon]="pr.icon" [size]="19" [strokeWidth]="1.6"></svg>
-                      </span>
-                      <span class="font-mono text-xs text-fog/70">0{{ i + 1 }}</span>
-                    </div>
-                    <h4 class="text-[1.05rem] font-semibold tracking-tight">{{ pr.title }}</h4>
-                    <p class="mt-2 text-[0.95rem] leading-relaxed text-fog">{{ pr.body }}</p>
-                  </div>
+                <li data-reveal class="border-b border-paper-ink/15 py-6 sm:pr-8 sm:odd:border-r sm:even:pl-8">
+                  <span class="font-mono text-xs text-[#b4553a]">0{{ i + 1 }}</span>
+                  <h4 class="display mt-2 text-[1.7rem]">{{ pr.title }}</h4>
+                  <p class="mt-2 leading-relaxed text-paper-muted">{{ pr.body }}</p>
                 </li>
               }
-            </ul>
+            </ol>
 
-            <div appReveal class="mt-12 rounded-2xl border border-dashed border-tide/25 bg-tide/[0.03] p-6">
-              <p class="eyebrow mb-4 flex items-center gap-2 !text-tide">
-                <span class="size-1.5 animate-pulse-dot rounded-full bg-tide"></span> Currently exploring
-              </p>
-              <ul class="flex flex-wrap gap-2">
-                @for (topic of about.exploring; track topic) {
-                  <li class="chip">{{ topic }}</li>
-                }
-              </ul>
-            </div>
+            <dl class="mt-12 flex flex-wrap gap-x-12 gap-y-6">
+              @for (f of about.facts; track f.value) {
+                <div>
+                  <dt class="font-mono text-[0.68rem] tracking-[0.14em] text-paper-muted uppercase">{{ f.label }}</dt>
+                  <dd class="display mt-1 text-3xl">{{ f.value }}</dd>
+                </div>
+              }
+            </dl>
           </div>
         </div>
       </div>
@@ -88,4 +84,5 @@ import { SectionHeading } from '../../shared/section-heading/section-heading';
 })
 export class About {
   protected readonly about = ABOUT;
+  protected readonly profile = PROFILE;
 }

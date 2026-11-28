@@ -1,26 +1,26 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { ViewportScroller } from '@angular/common';
+import { ChangeDetectionStrategy, Component, afterNextRender, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { ScrollProgress } from './layout/scroll-progress/scroll-progress';
-import { SiteFooter } from './layout/site-footer/site-footer';
+import { MotionService } from './core/motion/motion.service';
+import { Cursor } from './layout/cursor/cursor';
+import { IntroLoader } from './layout/intro/intro-loader';
 import { SiteHeader } from './layout/site-header/site-header';
 
 @Component({
   selector: 'app-root',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterOutlet, ScrollProgress, SiteHeader, SiteFooter],
+  imports: [RouterOutlet, SiteHeader, IntroLoader, Cursor],
   template: `
-    <app-scroll-progress />
+    <app-intro-loader />
     <app-site-header />
-    <main id="main" tabindex="-1" class="outline-none">
+    <main id="main" tabindex="-1">
       <router-outlet />
     </main>
-    <app-site-footer />
+    <app-cursor />
   `,
 })
 export class App {
   constructor() {
-    // Keep anchor targets clear of the fixed header.
-    inject(ViewportScroller).setOffset([0, 88]);
+    const motion = inject(MotionService);
+    afterNextRender(() => void motion.startSmoothScroll());
   }
 }

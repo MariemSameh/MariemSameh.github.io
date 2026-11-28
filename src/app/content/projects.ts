@@ -1,186 +1,291 @@
-import type { Project } from './models';
 import { ICONS } from '../core/icons/icons';
+import type { Project } from './models';
 
 /**
- * Featured projects. Order here = order on the page.
+ * Featured projects, in showcase order (strongest first).
  *
- * Honesty rules used when writing this file:
- *  - Only facts you provided (brief + CV) are stated.
- *  - Missing links are `null` and render as "coming soon", never a fake URL.
- *  - `decisions` are left empty until you add your own engineering notes;
- *    the detail page then shows a clear placeholder instead of invented content.
- *
- * To add screenshots: put files in public/images/projects/<slug>/ and list them in `screenshots`.
- * To add a card thumbnail: set `thumbnail: '/images/projects/<slug>/cover.webp'`.
+ * Every statement here comes from the project's repository (README, docs, source)
+ * or from the CV. Screenshots are real: Energy Home's come from its repo's
+ * docs/screenshots (demo/test data only); Quran Similarities' were captured from the live app.
  */
 export const PROJECTS: readonly Project[] = [
   {
-    slug: 'wajbah',
-    name: 'Wajbah',
-    kicker: 'Graduation project · Food marketplace',
-    summary: 'A dual-role food ordering platform connecting home cooks with customers, powered by a REST API built with ASP.NET Core.',
-    accent: 'brass',
-    icon: ICONS.Utensils,
-    year: null,
-    role: 'Backend engineer',
-    context: 'Graduation project, Fayoum University',
-    highlight: 'Graded A+',
-    stack: [
-      { name: 'C#', monogram: 'C#' },
-      { name: 'ASP.NET Core 7', brand: 'dotnet' },
-      { name: 'MongoDB', brand: 'mongodb' },
-      { name: 'JWT', brand: 'jwt' },
+    slug: 'energy-home',
+    index: '01',
+    name: 'Energy Home',
+    kicker: 'Full-stack commerce system',
+    tagline: 'A bilingual furniture store and the workspace that runs it, from SQL schema to RTL checkout.',
+    summary:
+      'A complete English/Arabic e-commerce platform for a beds & mattresses store: storefront, customer accounts, checkout with manual payment verification, and a role-based store workspace. Built as Angular 22 → ASP.NET Core 10 → EF Core 10 → SQL Server 2022.',
+    category: 'Personal project',
+    role: 'Full-stack developer',
+    period: '2026',
+    icon: ICONS.BedDouble,
+    theme: { bg: '#f4ece2', ink: '#1d232e', muted: '#6b6259', accent: '#b4553a', accentRgb: '180 85 58', tone: 'light' },
+    facts: [
+      { value: '65', label: 'automated tests: 42 unit, 23 integration' },
+      { value: 'EN · AR', label: 'full RTL layout and bilingual content' },
+      { value: '4', label: 'staff roles behind a permission matrix' },
+      { value: '3', label: 'payment flows, incl. manual transfer verification' },
     ],
-    features: ['Order management', 'Promotions and discounts', 'Ratings and reviews', 'Backend REST API serving two user roles'],
     problem:
-      'Home cooks have few simple ways to reach customers, and people looking for home-cooked food have no dedicated place to order it.',
+      'The store started as a polished front-end prototype with hard-coded numbers and a "view as admin" switcher. It had no database, no real accounts and no way for staff to run orders, stock or payments, and Egyptian customers pay by cash on delivery, Vodafone Cash or InstaPay, none of which has an automatic confirmation API.',
     solution:
-      'Wajbah brings both sides onto one platform. A single backend API handles orders, promotions and feedback for two distinct roles, cooks and customers.',
+      'I rebuilt it as a full system: a Clean Architecture .NET API over SQL Server, an Angular storefront and an /admin workspace. Every counter, KPI and countdown now comes from the database. Transfers are confirmed by staff in a dedicated verification flow, and orders cannot move forward until a payment is verified.',
+    features: [
+      'Storefront with live search (⌘/Ctrl+K), URL-synced filters, variants with per-variant stock, and delivery-area fees',
+      'Checkout with atomic stock reservation and server-side price recomputation',
+      'Vodafone Cash & InstaPay: reference + receipt upload, staff approve or reject with a reason',
+      'Accounts with e-mail verification, lockout, password reset, order tracking and returns with photos',
+      'Workspace: revenue dashboard, products, inventory audit, orders state machine, refunds, reviews moderation, CSV exports',
+      'Full English/Arabic UI with RTL layout via logical CSS properties',
+    ],
     contributions: [
-      'Architected and built the REST API for the dual-role marketplace.',
-      'Designed the data model behind orders, promotions and reviews.',
-      'Implemented JWT-based authentication.',
-      'Built the order management, promotions/discounts and ratings & reviews features.',
+      'Designed the relational schema and ERD, with EF Core code-first migrations and idempotent SQL scripts',
+      'Built the ASP.NET Core 10 API in Domain / Application / Infrastructure / API layers with FluentValidation and RFC 7807 errors',
+      'Implemented JWT auth with hashed, rotating refresh tokens and reuse detection, plus role & permission policies',
+      'Built the Angular 22 storefront and workspace with standalone components, signals and compile-time-checked i18n',
+      'Wrote 42 unit and 23 integration tests against a real SQL Server, plus browser end-to-end scripts',
     ],
     architecture: [
-      { name: 'Client applications', detail: 'Consume the platform through the REST API' },
-      { name: 'ASP.NET Core 7 Web API', detail: 'Endpoints, business rules and JWT authentication' },
-      { name: 'MongoDB', detail: 'Persistence for users, orders, promotions and reviews' },
+      { name: 'Angular 22 client', items: ['Storefront', 'Account', 'Admin workspace', 'i18n EN/AR + RTL'] },
+      { name: 'ASP.NET Core 10 API', items: ['Controllers', 'JWT + refresh', 'Rate limiting', 'Swagger', 'RFC 7807 errors'] },
+      { name: 'Application & Domain', items: ['Use cases & DTOs', 'FluentValidation', 'Pricing & order rules', 'Permissions'] },
+      { name: 'Infrastructure', items: ['EF Core 10', 'Migrations & seeding', 'E-mail outbox', 'Private uploads', 'Background jobs'] },
+      { name: 'SQL Server 2022', items: ['Catalog', 'Customers', 'Ordering', 'Store settings'] },
     ],
-    decisions: [],
-    thumbnail: null,
-    screenshots: [],
+    decisions: [
+      {
+        title: 'Manual verification as a first-class state',
+        body: 'Vodafone Cash and InstaPay have no confirmation API, so "Pending verification" is a real order state. Staff review the reference and the privately stored receipt, and the order state machine refuses to advance an unverified transfer.',
+      },
+      {
+        title: 'Never trust the client with money',
+        body: 'Checkout reserves stock atomically and recomputes every price, fee and offer code on the server. A background job releases stock held by abandoned unpaid orders.',
+      },
+      {
+        title: 'Sessions that resist token theft',
+        body: 'Refresh tokens and verification codes are stored hashed, rotated on every use, and a reused token revokes the session. Accounts lock after five failed attempts.',
+      },
+      {
+        title: 'Bilingual by construction',
+        body: 'Both UI dictionaries are type-checked for completeness at compile time, database content is stored in both languages, and the layout uses logical CSS properties so Arabic RTL is not a separate stylesheet.',
+      },
+    ],
+    gallery: [
+      {
+        src: '/images/projects/energy-home/admin-order.webp',
+        alt: 'Energy Home workspace showing an order with its timeline, payment and status controls',
+        caption: 'Workspace · order detail with status timeline and courier assignment',
+        kind: 'desktop',
+        width: 1440,
+        height: 900,
+      },
+      {
+        src: '/images/projects/energy-home/payment-ar-rtl.webp',
+        alt: 'Arabic right-to-left checkout payment step with InstaPay instructions',
+        caption: 'Checkout in Arabic (RTL) · a rejected transfer can be resent',
+        kind: 'desktop',
+        width: 1366,
+        height: 900,
+      },
+      {
+        src: '/images/projects/energy-home/account-mobile.webp',
+        alt: 'Mobile account page of the Energy Home store',
+        caption: 'Account on mobile',
+        kind: 'mobile',
+        width: 390,
+        height: 844,
+      },
+      {
+        src: '/images/projects/energy-home/admin-verify.webp',
+        alt: 'Payment verification queue in the store workspace',
+        caption: 'Payments · needs-verification queue',
+        kind: 'desktop',
+        width: 1440,
+        height: 900,
+      },
+      {
+        src: '/images/projects/energy-home/erd.webp',
+        alt: 'Entity relationship diagram of the Energy Home database',
+        caption: 'Database ERD',
+        kind: 'diagram',
+        width: 1600,
+        height: 699,
+      },
+    ],
+    stack: ['Angular', 'TypeScript', 'C#', 'ASP.NET Core', 'REST APIs', 'Entity Framework Core', 'SQL Server', 'JWT', 'Clean Architecture', 'Automated testing', 'RTL / i18n'],
+    // Repository is private: set to 'https://github.com/MariemSameh/energy-home' once it is public.
     repoUrl: null,
     liveUrl: null,
+    sourceNote: 'Screenshots from the repository’s end-to-end test runs (demo data).',
   },
   {
     slug: 'quran-similarities',
+    index: '02',
     name: 'Quran Similarities',
-    kicker: 'AI · Semantic search',
+    kicker: 'AI · Arabic NLP',
+    tagline: 'An AI study tool that finds near-identical verses, and writes convincing wrong ones to test your memory.',
     summary:
-      'An AI-powered learning platform that explores semantic similarities between Quranic verses, with verse comparison and generated quizzes.',
-    accent: 'tide',
+      'An Arabic learning platform (موسوعة التشابه القرآني) that surfaces verses with near-identical wording, compares them word by word, and generates memorization quizzes whose distractors are produced by a language model.',
+    category: 'Personal project',
+    role: 'Built end to end',
+    period: '2026',
     icon: ICONS.BookOpen,
-    year: null,
-    role: 'Full-stack developer (end-to-end)',
-    context: 'Personal project',
-    highlight: 'Deployed on Hugging Face Spaces',
-    stack: [
-      { name: 'FastAPI', brand: 'fastapi' },
-      { name: 'Python', brand: 'python' },
-      { name: 'Angular', brand: 'angular' },
-      { name: 'SQLite', brand: 'sqlite' },
-      { name: 'SQLAlchemy', monogram: 'SA' },
-      { name: 'LLM integration', monogram: 'AI' },
-    ],
-    features: [
-      'Semantic similarity between Quranic verses',
-      'Side-by-side verse comparison',
-      'AI-generated quizzes',
-      'Arabic text processing',
-      'Retrieval-augmented generation (RAG)',
+    theme: { bg: '#0c1d17', ink: '#eef3ee', muted: '#93a89c', accent: '#d9b25f', accentRgb: '217 178 95', tone: 'dark' },
+    facts: [
+      { value: '70%', label: 'similarity threshold over normalized Arabic text' },
+      { value: '2', label: 'LLM providers behind one interface (Gemini, OpenAI)' },
+      { value: '3', label: 'quiz levels, with a rule-based fallback' },
+      { value: '1', label: 'Docker image serving Angular from FastAPI' },
     ],
     problem:
-      'Many Quranic verses share wording or meaning, but spotting and studying those connections by hand is slow, especially for learners.',
+      'Many verses differ by a single word or a near-identical spelling, which is exactly where people memorizing the Quran slip. Finding those pairs by hand is slow, and a quiz is only useful if its wrong answers are genuinely hard to spot.',
     solution:
-      'A FastAPI backend processes Arabic text, finds semantically similar verses and uses retrieval-augmented generation with a language model to power comparison and quiz features.',
+      'The backend normalizes Arabic text (diacritics, alef forms, tatweel), precomputes similar verse pairs with sequence matching at a 70% threshold, and stores the exact words that differ. Quizzes ask a language model for a one-word swap or a look-alike spelling grounded in those similar verses, and fall back to deterministic strategies when no model is available.',
+    features: [
+      'Search any verse and see its look-alikes across the whole Quran',
+      'Surah view: similarities within a surah, with all others, or with another surah',
+      'Word-level differences between similar verses',
+      'Memorization quizzes at three levels, with XP',
+      'AI-generated distractors: word swap and visually similar spelling',
+      'Dark mode and adjustable font size, RTL Arabic interface',
+    ],
     contributions: [
-      'Built the application end-to-end with FastAPI and SQLAlchemy.',
-      'Implemented Arabic text processing and verse comparison.',
-      'Integrated a large language model with RAG for quiz generation and insights.',
-      'Deployed the application on Hugging Face Spaces.',
+      'Built the FastAPI backend: search, similarities and quiz routers over SQLAlchemy models',
+      'Wrote the Arabic normalization and the similarity seeding pipeline (SequenceMatcher, batched)',
+      'Designed the LLM prompts and the provider switch (Gemini 2.0 Flash / GPT-4o-mini) with a rule-based fallback',
+      'Built the Angular frontend (search, surah similarities, quiz, theming)',
+      'Containerized both apps into one multi-stage image and deployed it on Hugging Face Spaces',
     ],
     architecture: [
-      { name: 'Angular client', detail: 'Search, comparison and quiz interface' },
-      { name: 'FastAPI service', detail: 'Arabic text processing, similarity and quiz endpoints' },
-      { name: 'RAG + LLM', detail: 'Retrieves relevant verses and grounds model output' },
-      { name: 'SQLite via SQLAlchemy', detail: 'Verse data and application storage' },
+      { name: 'Angular client', items: ['Search', 'Surah similarities', 'Quiz + XP', 'Theme & font size'] },
+      { name: 'FastAPI', items: ['/api/search', '/api/similarities', '/api/quiz', 'Serves the SPA'] },
+      { name: 'AI service', items: ['Gemini 2.0 Flash', 'GPT-4o-mini', 'Rule-based fallback'] },
+      { name: 'SQLAlchemy · SQLite', items: ['Surahs', 'Ayahs', 'Similarity pairs + diffs', 'Tafseer'] },
     ],
-    decisions: [],
-    thumbnail: null,
-    screenshots: [],
+    decisions: [
+      {
+        title: 'Precompute, don’t search live',
+        body: 'Similarity pairs and their word-level diffs are computed once at seed time and stored, so every page is a cheap database read instead of a pairwise comparison over thousands of verses.',
+      },
+      {
+        title: 'Normalize before comparing',
+        body: 'Diacritics, Quranic marks, alef variants and tatweel are stripped first, so verses that differ only in vocalization are compared on their actual words.',
+      },
+      {
+        title: 'Only subtle wrong answers',
+        body: 'Early strategies that inserted foreign phrases or reordered words produced obvious errors, so they were removed. The generator keeps only same-position word swaps and look-alike spellings, which test memory rather than language skills.',
+      },
+      {
+        title: 'Provider-agnostic AI with a safety net',
+        body: 'The model provider is chosen by configuration, and if the call fails or no key is set, deterministic strategies still produce a valid question.',
+      },
+    ],
+    gallery: [
+      {
+        src: '/images/projects/quran-similarities/search.webp',
+        alt: 'Search results listing verses that end with the same phrase',
+        caption: 'Search · every verse containing the phrase, with its similarities one click away',
+        kind: 'desktop',
+        width: 1440,
+        height: 900,
+      },
+      {
+        src: '/images/projects/quran-similarities/quiz.webp',
+        alt: 'Quiz setup screen with three difficulty levels',
+        caption: 'Quiz · three levels, question count and surah scope',
+        kind: 'desktop',
+        width: 1440,
+        height: 900,
+      },
+      {
+        src: '/images/projects/quran-similarities/mobile.webp',
+        alt: 'Quran Similarities home screen on mobile',
+        caption: 'Home on mobile',
+        kind: 'mobile',
+        width: 390,
+        height: 844,
+      },
+      {
+        src: '/images/projects/quran-similarities/home.webp',
+        alt: 'Quran Similarities landing page in Arabic',
+        caption: 'Landing page',
+        kind: 'desktop',
+        width: 1440,
+        height: 900,
+      },
+    ],
+    stack: ['Python', 'FastAPI', 'REST APIs', 'SQLAlchemy', 'SQLite', 'Angular', 'TypeScript', 'Gemini API', 'OpenAI API', 'RAG', 'Arabic text processing', 'Docker'],
+    // Repository is private: set to 'https://github.com/MariemSameh/quran-similarities' once it is public.
     repoUrl: null,
-    liveUrl: null,
+    liveUrl: 'https://mariem15123-quran-similarities1.hf.space/',
+    sourceNote: 'Screenshots captured from the live app on Hugging Face Spaces.',
   },
   {
-    slug: 'neferx',
-    name: 'NeferX',
-    kicker: 'AI · Document OCR',
+    slug: 'wajbah',
+    index: '03',
+    name: 'Wajbah',
+    kicker: 'Graduation project · Graded A+',
+    tagline: 'A two-sided marketplace connecting home cooks with hungry customers, with chat, promo codes and live reporting.',
     summary:
-      'An AI-powered OCR application that turns documents into text, with user accounts, request tracking and subscription-based usage limits.',
-    accent: 'coral',
-    icon: ICONS.ScanText,
-    year: null,
-    role: 'Developer',
-    context: 'Project',
-    stack: [
-      { name: 'Python', brand: 'python' },
-      { name: 'Gradio', brand: 'gradio' },
-      { name: 'SQL database', monogram: 'SQL' },
+      'Wajbah (وجبة) is a dual-role food marketplace where home chefs publish menus and customers order, rate and chat with them. A team graduation project at Fayoum University, graded A+.',
+    category: 'Graduation project',
+    role: 'Backend developer',
+    period: '2024',
+    team: 'Team project · repository hosted by a teammate',
+    icon: ICONS.Utensils,
+    theme: { bg: '#1a1410', ink: '#f6eee3', muted: '#b3a594', accent: '#f0a73c', accentRgb: '240 167 60', tone: 'dark' },
+    facts: [
+      { value: 'A+', label: 'final graduation project grade' },
+      { value: '2', label: 'user roles: chefs and customers' },
+      { value: '2', label: 'databases: SQL Server + MongoDB' },
+      { value: '9', label: 'API controllers' },
     ],
+    problem:
+      'Home cooks have no simple channel to sell their food, and customers who want home-cooked meals have no trusted place to discover cooks, order, and talk to them.',
+    solution:
+      'An ASP.NET Core 7 Web API serves both roles: chefs manage menus, extras, sizes and promo codes; customers order, rate items and chat with chefs. Relational data lives in SQL Server through EF Core, conversations in MongoDB, and a SignalR hub pushes live reports to an MVC admin dashboard.',
     features: [
-      'OCR-based document processing',
-      'User management',
-      'Request and response tracking',
-      'Subscription management with free usage limits',
+      'Separate registration and JWT login for chefs and customers',
+      'Menus with sizes, prices and extra items',
+      'Orders with status, totals and chef assignment',
+      'Promo codes per chef',
+      'Customer–chef conversations',
+      'Item ratings and favourites',
+      'Admin dashboard with live SignalR reporting',
     ],
-    problem:
-      'Extracting text from documents by hand is tedious. Offering OCR as a service also means knowing who is using it, and how much.',
-    solution:
-      'NeferX wraps an OCR pipeline in a Gradio interface and backs it with a SQL database for users, request history and subscription tiers, including a free usage allowance.',
     contributions: [
-      'Built the OCR document processing flow.',
-      'Implemented user management.',
-      'Added request and response tracking.',
-      'Implemented subscription management with free usage limits.',
+      'Architected and built REST API endpoints with C# and ASP.NET Core, including schema design and JWT-based authentication',
+      'Built the promo codes feature and the conversation (chat) controller',
+      'Linked orders to chefs and exposed customer details on chef order requests',
+      'Implemented profile picture updates',
     ],
     architecture: [
-      { name: 'Gradio interface', detail: 'Upload documents and view extracted text' },
-      { name: 'Python application', detail: 'OCR processing, usage limits and user logic' },
-      { name: 'SQL database', detail: 'Users, subscriptions and request/response history' },
+      { name: 'Clients', items: ['Customer app', 'Chef app', 'MVC admin dashboard'] },
+      { name: 'ASP.NET Core 7 Web API', items: ['9 controllers', 'JWT bearer', 'Rate limiting', 'Swagger', 'AutoMapper DTOs'] },
+      { name: 'Repositories', items: ['Generic repository', 'Order, Menu, Chef, Customer, PromoCode, Chat'] },
+      { name: 'Persistence', items: ['SQL Server · EF Core 7', 'MongoDB · conversations', 'SignalR hub · live reports'] },
     ],
-    decisions: [],
-    thumbnail: null,
-    screenshots: [],
-    repoUrl: null,
+    decisions: [
+      {
+        title: 'Two stores for two shapes of data',
+        body: 'Orders, menus and users are relational and live in SQL Server via EF Core migrations; chat conversations are append-heavy documents and live in MongoDB.',
+      },
+      {
+        title: 'Repository pattern + DTOs',
+        body: 'Controllers talk to repository interfaces and return AutoMapper-mapped DTOs, keeping entities out of the API contract.',
+      },
+      {
+        title: 'Live admin reporting',
+        body: 'A SignalR hub pushes report updates to the admin dashboard instead of polling.',
+      },
+    ],
+    gallery: [],
+    stack: ['C#', 'ASP.NET Core', 'REST APIs', 'Entity Framework Core', 'SQL Server', 'MongoDB', 'SignalR', 'JWT', 'Repository Pattern'],
+    repoUrl: 'https://github.com/its-lena/Wajbaah',
     liveUrl: null,
-  },
-  {
-    slug: 'bookbazaar',
-    name: 'BookBazaar',
-    kicker: 'Web app · E-commerce',
-    summary:
-      'An online bookstore built with ASP.NET Core MVC, covering the full journey from browsing to checkout plus an admin back office.',
-    accent: 'sky',
-    icon: ICONS.Library,
-    year: null,
-    role: 'Developer',
-    context: 'Project',
-    stack: [
-      { name: 'C#', monogram: 'C#' },
-      { name: 'ASP.NET Core MVC', brand: 'dotnet' },
-    ],
-    features: ['Authentication and authorization', 'Admin management', 'Shopping cart', 'Checkout workflow', 'Database integration'],
-    problem:
-      'An online bookstore serves two audiences: shoppers who want to browse and buy easily, and admins who need to keep the catalog and orders in shape.',
-    solution:
-      'BookBazaar uses ASP.NET Core MVC to deliver a role-aware storefront. Customers get a cart and checkout flow, and admins get management screens, all backed by a database.',
-    contributions: [
-      'Implemented authentication and role-based authorization.',
-      'Built the admin management area.',
-      'Built the shopping cart and checkout workflow.',
-      'Integrated the application with its database.',
-    ],
-    architecture: [
-      { name: 'Browser', detail: 'Server-rendered Razor views' },
-      { name: 'ASP.NET Core MVC', detail: 'Controllers, views and auth for customers and admins' },
-      { name: 'Database', detail: 'Books, users, carts and orders' },
-    ],
-    decisions: [],
-    thumbnail: null,
-    screenshots: [],
-    repoUrl: null,
-    liveUrl: null,
+    sourceNote: 'No screenshots are published in the repository; the architecture is drawn from the source code.',
   },
 ];
 

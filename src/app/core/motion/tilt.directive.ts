@@ -1,27 +1,25 @@
-import { DestroyRef, Directive, ElementRef, NgZone, afterNextRender, inject, input } from '@angular/core';
+import { DestroyRef, Directive, ElementRef, afterNextRender, inject, input } from '@angular/core';
 import { MotionService } from './motion.service';
 
 /**
- * Pointer-following light + optional gentle tilt for cards.
- * Writes CSS variables only (no layout work), and only on fine pointers.
+ * 3D tilt toward the pointer, with a moving highlight via --mx / --my.
+ * Fine pointers only. Writes transforms and CSS variables, nothing else.
  */
-@Directive({
-  selector: '[appSpotlight]',
-  host: { class: 'spotlight' },
-})
-export class SpotlightDirective {
-  /** Max tilt in degrees. 0 disables tilt. */
-  readonly tilt = input(0);
+@Directive({ selector: '[appTilt]' })
+export class TiltDirective {
+  /** Max rotation in degrees. */
+  readonly appTilt = input<number | string>(6);
 
   constructor() {
     const el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
     const motion = inject(MotionService);
-    const zone = inject(NgZone);
     const destroyRef = inject(DestroyRef);
 
     afterNextRender(() => {
-      if (!motion.finePointer()) return;
+      if (!motion.finePointer() || motion.reducedMotion()) return;
       let frame = 0;
+      el.style.transition = 'transform 0.8s cubic-bezier(0.16, 1, 0.3, 1)';
+      el.style.transformStyle = 'preserve-3d';
 
       const onMove = (e: PointerEvent) => {
         cancelAnimationFrame(frame);
@@ -29,23 +27,18 @@ export class SpotlightDirective {
           const r = el.getBoundingClientRect();
           const x = (e.clientX - r.left) / r.width;
           const y = (e.clientY - r.top) / r.height;
+          const max = Number(this.appTilt()) || 6;
           el.style.setProperty('--mx', `${x * 100}%`);
           el.style.setProperty('--my', `${y * 100}%`);
-          const max = this.tilt();
-          if (max && !motion.reducedMotion()) {
-            el.style.transform = `perspective(1100px) rotateX(${(0.5 - y) * max}deg) rotateY(${(x - 0.5) * max}deg)`;
-          }
+          el.style.transform = `perspective(1200px) rotateX(${(0.5 - y) * max}deg) rotateY(${(x - 0.5) * max}deg)`;
         });
       };
       const onLeave = () => {
         cancelAnimationFrame(frame);
         el.style.transform = '';
       };
-
-      zone.runOutsideAngular(() => {
-        el.addEventListener('pointermove', onMove, { passive: true });
-        el.addEventListener('pointerleave', onLeave, { passive: true });
-      });
+      el.addEventListener('pointermove', onMove, { passive: true });
+      el.addEventListener('pointerleave', onLeave, { passive: true });
       destroyRef.onDestroy(() => {
         cancelAnimationFrame(frame);
         el.removeEventListener('pointermove', onMove);

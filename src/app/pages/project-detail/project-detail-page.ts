@@ -1,260 +1,323 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, input } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { LucideDynamicIcon } from '@lucide/angular';
 import { PROFILE } from '../../content/profile';
 import { PROJECTS, findProject } from '../../content/projects';
+import { ICONS } from '../../core/icons/icons';
+import { MagneticDirective } from '../../core/motion/magnetic.directive';
+import { ParallaxDirective } from '../../core/motion/parallax.directive';
 import { RevealDirective } from '../../core/motion/reveal.directive';
 import { SeoService } from '../../core/seo/seo.service';
-import { ProjectLinks } from '../../sections/projects/project-links';
-import { ProjectCover } from '../../shared/project-cover/project-cover';
-import { TechChip } from '../../shared/tech-chip/tech-chip';
-import { ICONS } from '../../core/icons/icons';
+import { WajbahVisual } from '../../sections/work/visuals/wajbah-visual';
+import { SocialIcon } from '../../shared/social-icon/social-icon';
 
 @Component({
   selector: 'app-project-detail-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [LucideDynamicIcon, RouterLink, RevealDirective, ProjectCover, ProjectLinks, TechChip],
+  imports: [RouterLink, LucideDynamicIcon, RevealDirective, ParallaxDirective, MagneticDirective, SocialIcon, WajbahVisual],
   template: `
     @if (project(); as p) {
-      <article [attr.data-accent]="p.accent" class="relative pt-32 pb-24 md:pt-40" aria-labelledby="project-title">
-        <div
-          class="blueprint pointer-events-none absolute inset-x-0 top-0 -z-10 h-[38rem] [mask-image:linear-gradient(to_bottom,black,transparent)]"
-          aria-hidden="true"
-        ></div>
-        <div
-          class="pointer-events-none absolute top-0 right-0 -z-10 size-[40rem] rounded-full blur-3xl"
-          style="background: radial-gradient(circle, rgb(var(--accent-rgb) / 0.12), transparent 65%)"
-          aria-hidden="true"
-        ></div>
-
-        <div class="container-x">
-          <a
-            routerLink="/"
-            fragment="projects"
-            class="group inline-flex items-center gap-2 text-sm text-fog transition-colors hover:text-paper"
-          >
-            <svg [lucideIcon]="ico.ArrowLeft" [size]="16" class="transition-transform group-hover:-translate-x-1"></svg>
+      <article
+        class="bg-[var(--bg)] text-[var(--ink)]"
+        [style.--bg]="p.theme.bg"
+        [style.--ink]="p.theme.ink"
+        [style.--muted]="p.theme.muted"
+        [style.--accent]="p.theme.accent"
+        [style.--accent-rgb]="p.theme.accentRgb"
+        aria-labelledby="cs-title"
+      >
+        <!-- Title -->
+        <header class="container-x flex min-h-[88svh] flex-col justify-end pt-32 pb-14">
+          <a routerLink="/" fragment="work" class="group mb-auto inline-flex w-fit items-center gap-2 font-mono text-[0.7rem] tracking-[0.16em] uppercase">
+            <svg [lucideIcon]="ico.ArrowLeft" [size]="15" class="transition-transform duration-500 group-hover:-translate-x-1"></svg>
             All work
           </a>
 
-          <!-- Header -->
-          <header appReveal class="mt-10 grid gap-10 lg:grid-cols-12 lg:items-end">
-            <div class="lg:col-span-8">
-              <p class="eyebrow" style="color: var(--accent)">{{ p.kicker }}</p>
-              <h1 id="project-title" class="display mt-4 text-[clamp(3rem,8vw,6.5rem)] leading-[0.95]">{{ p.name }}</h1>
-              <p class="mt-6 max-w-2xl font-display text-[clamp(1.2rem,2vw,1.55rem)] leading-snug text-paper/85">{{ p.summary }}</p>
-            </div>
-            <dl
-              class="grid grid-cols-2 gap-x-6 gap-y-5 border-t border-line pt-6 text-sm lg:col-span-4 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8"
-            >
+          <p class="eyebrow h-fade mt-16 text-[var(--accent)]" style="--d: 0">{{ p.index }} — {{ p.kicker }}</p>
+          <h1 id="cs-title" class="display mt-5 text-[clamp(3.6rem,13vw,12rem)]" [attr.aria-label]="p.name">
+            @for (w of words(); track $index; let wi = $index) {
+              <span class="mr-[0.22em] inline-block overflow-hidden pb-[0.06em] align-top last:mr-0" aria-hidden="true">
+                <span class="h-rise" [style.--d]="100 + wi * 110">{{ w }}</span>
+              </span>
+            }
+          </h1>
+          <div class="mt-10 grid gap-10 lg:grid-cols-12">
+            <p class="h-fade font-display text-[clamp(1.3rem,2.2vw,2rem)] leading-snug tracking-[-0.01em] lg:col-span-7" style="--d: 450">
+              {{ p.tagline }}
+            </p>
+            <dl class="h-fade grid grid-cols-2 gap-x-6 gap-y-5 text-sm lg:col-span-5" style="--d: 550">
               <div>
-                <dt class="eyebrow !text-[0.62rem]">Role</dt>
-                <dd class="mt-1.5 text-paper">{{ p.role }}</dd>
+                <dt class="font-mono text-[0.68rem] tracking-[0.14em] text-[var(--muted)] uppercase">Role</dt>
+                <dd class="mt-1">{{ p.role }}</dd>
               </div>
               <div>
-                <dt class="eyebrow !text-[0.62rem]">Context</dt>
-                <dd class="mt-1.5 text-paper">{{ p.context }}</dd>
+                <dt class="font-mono text-[0.68rem] tracking-[0.14em] text-[var(--muted)] uppercase">Type</dt>
+                <dd class="mt-1">{{ p.category }}</dd>
               </div>
-              @if (p.year) {
+              <div>
+                <dt class="font-mono text-[0.68rem] tracking-[0.14em] text-[var(--muted)] uppercase">Year</dt>
+                <dd class="mt-1">{{ p.period }}</dd>
+              </div>
+              @if (p.team) {
                 <div>
-                  <dt class="eyebrow !text-[0.62rem]">Year</dt>
-                  <dd class="mt-1.5 text-paper">{{ p.year }}</dd>
-                </div>
-              }
-              @if (p.highlight) {
-                <div>
-                  <dt class="eyebrow !text-[0.62rem]">Highlight</dt>
-                  <dd class="mt-1.5 text-paper">{{ p.highlight }}</dd>
+                  <dt class="font-mono text-[0.68rem] tracking-[0.14em] text-[var(--muted)] uppercase">Team</dt>
+                  <dd class="mt-1">{{ p.team }}</dd>
                 </div>
               }
             </dl>
-          </header>
-
-          <div appReveal class="mt-8 flex flex-wrap items-center gap-2.5">
-            <app-project-links [project]="p" [showMissingLive]="true" />
           </div>
-
-          <!-- Cover -->
-          <div appReveal class="mt-12 overflow-hidden rounded-[1.75rem] border border-line">
-            <app-project-cover [project]="p" class="aspect-[4/3] sm:aspect-[16/8]" />
+          <div class="h-fade mt-10 flex flex-wrap gap-3" style="--d: 650">
+            @if (p.liveUrl) {
+              <a appMagnetic [href]="p.liveUrl" target="_blank" rel="noopener noreferrer" class="btn bg-[var(--accent)] text-[var(--bg)]" [style.--fill]="p.theme.ink">
+                <span>Open the live app</span><svg [lucideIcon]="ico.ExternalLink" [size]="16"></svg><span class="sr-only">(opens in a new tab)</span>
+              </a>
+            }
+            @if (p.repoUrl) {
+              <a appMagnetic [href]="p.repoUrl" target="_blank" rel="noopener noreferrer" class="btn btn-line" [style.--btn-hover-ink]="p.theme.bg">
+                <app-social-icon id="github" [size]="16" /><span>Source on GitHub</span><span class="sr-only">(opens in a new tab)</span>
+              </a>
+            }
           </div>
+        </header>
 
-          <!-- Problem / Solution -->
-          <div class="mt-24 grid gap-6 md:grid-cols-2">
-            <section appReveal class="surface p-8 sm:p-10" aria-labelledby="problem-h">
-              <p class="eyebrow mb-4">01 · Context</p>
-              <h2 id="problem-h" class="display text-3xl">The problem</h2>
-              <p class="mt-5 text-[1.05rem] leading-relaxed text-mist">{{ p.problem }}</p>
-            </section>
-            <section appReveal [revealDelay]="0.08" class="surface p-8 sm:p-10" aria-labelledby="solution-h">
-              <p class="eyebrow mb-4" style="color: var(--accent)">02 · Approach</p>
-              <h2 id="solution-h" class="display text-3xl">The solution</h2>
-              <p class="mt-5 text-[1.05rem] leading-relaxed text-mist">{{ p.solution }}</p>
-            </section>
+        <!-- Lead visual -->
+        <div class="container-x">
+          @if (lead(); as g) {
+            <figure appReveal="clip" class="frame bg-white">
+              <div class="frame-bar border-b border-black/5 text-[#1d232e]"><i></i><i></i><i></i></div>
+              <div class="overflow-hidden">
+                <img appParallax="4" [parallaxScale]="1.06" [src]="g.src" [alt]="g.alt" [width]="g.width" [height]="g.height" decoding="async" class="w-full" />
+              </div>
+            </figure>
+            <p class="mt-3 font-mono text-[0.7rem] text-[var(--muted)]">{{ g.caption }}</p>
+          } @else {
+            <figure appReveal class="rounded-[2rem] border border-current/10 p-4 sm:p-10">
+              <app-wajbah-visual />
+            </figure>
+          }
+        </div>
+
+        <!-- Facts -->
+        <section class="container-x py-24 md:py-32" aria-label="Key facts">
+          <dl appReveal="stagger" class="grid grid-cols-2 gap-px overflow-hidden rounded-3xl bg-current/10 lg:grid-cols-4">
+            @for (f of p.facts; track f.label) {
+              <div data-reveal class="bg-[var(--bg)] p-6 sm:p-8">
+                <dt class="sr-only">{{ f.label }}</dt>
+                <dd>
+                  <span class="display block text-[clamp(2.6rem,5vw,4.5rem)] text-[var(--accent)]">{{ f.value }}</span>
+                  <span class="mt-2 block text-sm leading-snug text-[var(--muted)]" aria-hidden="true">{{ f.label }}</span>
+                </dd>
+              </div>
+            }
+          </dl>
+        </section>
+
+        <!-- Problem / solution -->
+        <section class="container-x grid gap-14 pb-24 md:pb-32 lg:grid-cols-12" aria-label="Problem and approach">
+          <div class="lg:col-span-5">
+            <p class="eyebrow text-[var(--muted)]">The problem</p>
+            <p appReveal="lines" class="display mt-5 text-[clamp(1.35rem,1.9vw,1.85rem)] leading-[1.25]">{{ p.problem }}</p>
           </div>
+          <div class="lg:col-span-6 lg:col-start-7">
+            <p class="eyebrow text-[var(--accent)]">The approach</p>
+            <p appReveal class="mt-5 text-[1.08rem] leading-[1.8] opacity-90">{{ p.solution }}</p>
+            <p appReveal class="mt-6 text-[0.95rem] leading-relaxed text-[var(--muted)]">{{ p.summary }}</p>
+          </div>
+        </section>
 
-          <!-- Features + Contributions -->
-          <div class="mt-24 grid gap-14 lg:grid-cols-12">
-            <section class="lg:col-span-7" aria-labelledby="features-h">
-              <h2 id="features-h" class="eyebrow mb-8">Key features</h2>
-              <ol appReveal stagger class="grid gap-3 sm:grid-cols-2">
-                @for (f of p.features; track f; let i = $index) {
-                  <li data-reveal class="flex gap-4 rounded-2xl border border-line bg-ink-900/60 p-5">
-                    <span class="font-mono text-xs" style="color: var(--accent)">{{ (i + 1).toString().padStart(2, '0') }}</span>
-                    <span class="text-paper/90">{{ f }}</span>
-                  </li>
-                }
-              </ol>
-            </section>
-            <section class="lg:col-span-5" aria-labelledby="contrib-h">
-              <h2 id="contrib-h" class="eyebrow mb-8">My contributions</h2>
-              <ul appReveal stagger class="space-y-4">
+        <!-- Gallery -->
+        @if (rest().length) {
+          <section class="container-x space-y-16 pb-24 md:space-y-24 md:pb-32" aria-label="Screenshots">
+            @if (mobiles().length) {
+              <div class="grid items-center gap-10 md:grid-cols-12">
+                <div class="md:col-span-5">
+                  <p class="eyebrow text-[var(--muted)]">Responsive</p>
+                  <p appReveal="lines" class="display mt-4 text-[clamp(1.8rem,3vw,2.8rem)]">Designed for the phone in your hand, not just the desktop.</p>
+                </div>
+                <div class="flex justify-center gap-6 md:col-span-7">
+                  @for (m of mobiles(); track m.src) {
+                    <figure appReveal class="w-[min(16rem,60%)]">
+                      <div class="phone"><img [src]="m.src" [alt]="m.alt" [width]="m.width" [height]="m.height" loading="lazy" decoding="async" /></div>
+                      <figcaption class="mt-3 text-center font-mono text-[0.7rem] text-[var(--muted)]">{{ m.caption }}</figcaption>
+                    </figure>
+                  }
+                </div>
+              </div>
+            }
+            @for (g of desktops(); track g.src; let odd = $odd) {
+              <figure class="grid gap-4 md:grid-cols-12 md:items-end">
+                <div appReveal="clip" class="frame bg-white md:col-span-9" [class]="odd ? 'md:col-start-4' : ''">
+                  <div class="frame-bar border-b border-black/5 text-[#1d232e]"><i></i><i></i><i></i></div>
+                  <img [src]="g.src" [alt]="g.alt" [width]="g.width" [height]="g.height" loading="lazy" decoding="async" class="w-full" />
+                </div>
+                <figcaption class="font-mono text-[0.72rem] leading-relaxed text-[var(--muted)] md:col-span-3" [class]="odd ? 'md:row-start-1' : ''">
+                  {{ g.caption }}
+                </figcaption>
+              </figure>
+            }
+            @for (g of diagrams(); track g.src) {
+              <figure>
+                <div appReveal="clip" class="overflow-hidden rounded-2xl bg-white p-4 sm:p-8">
+                  <img [src]="g.src" [alt]="g.alt" [width]="g.width" [height]="g.height" loading="lazy" decoding="async" class="w-full" />
+                </div>
+                <figcaption class="mt-3 font-mono text-[0.72rem] text-[var(--muted)]">{{ g.caption }}</figcaption>
+              </figure>
+            }
+          </section>
+        }
+
+        <!-- Architecture -->
+        <section class="border-t border-current/10 py-24 md:py-32" aria-labelledby="arch-title">
+          <div class="container-x grid gap-12 lg:grid-cols-12">
+            <div class="lg:col-span-4">
+              <p class="eyebrow text-[var(--muted)]">System</p>
+              <h2 id="arch-title" appReveal="lines" class="display mt-4 text-[clamp(2.6rem,5vw,4.5rem)]">Architecture</h2>
+              <p appReveal class="mt-5 max-w-sm leading-relaxed text-[var(--muted)]">From the interface down to storage, as implemented in the repository.</p>
+            </div>
+            <ol appReveal="stagger" class="relative lg:col-span-8">
+              <span class="absolute top-6 bottom-6 left-[1.4rem] w-px bg-current/15" aria-hidden="true"></span>
+              @for (layer of p.architecture; track layer.name; let i = $index) {
+                <li data-reveal class="relative grid grid-cols-[2.8rem_1fr] gap-5 pb-8 last:pb-0">
+                  <span
+                    class="relative z-10 grid size-11 place-items-center rounded-full border font-mono text-xs"
+                    style="border-color: rgb(var(--accent-rgb) / 0.5); background: var(--bg); color: var(--accent)"
+                    >L{{ i + 1 }}</span
+                  >
+                  <div class="rounded-2xl border border-current/10 p-5 sm:p-6">
+                    <h3 class="text-lg font-medium">{{ layer.name }}</h3>
+                    <ul class="mt-3 flex flex-wrap gap-2">
+                      @for (it of layer.items; track it) {
+                        <li class="chip">{{ it }}</li>
+                      }
+                    </ul>
+                  </div>
+                </li>
+              }
+            </ol>
+          </div>
+        </section>
+
+        <!-- Decisions -->
+        <section class="border-t border-current/10 py-24 md:py-32" aria-labelledby="dec-title">
+          <div class="container-x">
+            <h2 id="dec-title" appReveal="lines" class="display text-[clamp(2.6rem,5vw,4.5rem)]">
+              Engineering <em class="display-i text-[var(--accent)]">decisions</em>
+            </h2>
+            <ol appReveal="stagger" class="mt-14 grid gap-px overflow-hidden rounded-3xl bg-current/10 md:grid-cols-2">
+              @for (d of p.decisions; track d.title; let i = $index) {
+                <li data-reveal class="bg-[var(--bg)] p-7 sm:p-10">
+                  <span class="font-mono text-xs text-[var(--accent)]">0{{ i + 1 }}</span>
+                  <h3 class="display mt-3 text-[1.7rem] leading-tight">{{ d.title }}</h3>
+                  <p class="mt-3 leading-relaxed text-[var(--muted)]">{{ d.body }}</p>
+                </li>
+              }
+            </ol>
+          </div>
+        </section>
+
+        <!-- Contributions & features -->
+        <section class="border-t border-current/10 py-24 md:py-32" aria-label="Contributions and features">
+          <div class="container-x grid gap-16 lg:grid-cols-2">
+            <div>
+              <h2 appReveal="lines" class="display text-[clamp(2.2rem,3.6vw,3.4rem)]">What I built</h2>
+              <ul appReveal="stagger" class="mt-8 space-y-4">
                 @for (c of p.contributions; track c) {
-                  <li data-reveal class="flex gap-3 leading-relaxed text-mist">
-                    <svg [lucideIcon]="ico.Check" [size]="18" class="mt-1 shrink-0" style="color: var(--accent)"></svg>
-                    {{ c }}
+                  <li data-reveal class="flex gap-4 border-b border-current/10 pb-4 leading-relaxed">
+                    <svg [lucideIcon]="ico.Check" [size]="18" class="mt-1 shrink-0 text-[var(--accent)]"></svg>{{ c }}
                   </li>
                 }
               </ul>
-            </section>
+            </div>
+            <div>
+              <h2 appReveal="lines" class="display text-[clamp(2.2rem,3.6vw,3.4rem)]">What it does</h2>
+              <ul appReveal="stagger" class="mt-8 space-y-4">
+                @for (f of p.features; track f) {
+                  <li data-reveal class="border-b border-current/10 pb-4 leading-relaxed text-[var(--muted)]">{{ f }}</li>
+                }
+              </ul>
+            </div>
           </div>
-
-          <!-- Architecture -->
-          @if (p.architecture.length) {
-            <section class="mt-24" aria-labelledby="arch-h">
-              <div class="mb-10 flex flex-wrap items-end justify-between gap-4">
-                <h2 id="arch-h" class="display text-[clamp(2rem,4vw,3rem)]">Architecture</h2>
-                <p class="font-mono text-xs text-fog">request flow · top → bottom</p>
-              </div>
-              <ol appReveal stagger class="mx-auto max-w-3xl">
-                @for (layer of p.architecture; track layer.name; let last = $last; let i = $index) {
-                  <li data-reveal>
-                    <div class="surface flex items-center gap-5 p-5 sm:p-6">
-                      <span
-                        class="grid size-11 shrink-0 place-items-center rounded-xl border font-mono text-sm"
-                        style="border-color: rgb(var(--accent-rgb) / 0.4); color: var(--accent); background: rgb(var(--accent-rgb) / 0.08)"
-                        >L{{ i + 1 }}</span
-                      >
-                      <div class="min-w-0">
-                        <h3 class="font-semibold tracking-tight">{{ layer.name }}</h3>
-                        <p class="mt-1 text-sm text-fog">{{ layer.detail }}</p>
-                      </div>
-                    </div>
-                    @if (!last) {
-                      <div class="flex h-10 items-center justify-center text-fog/60" aria-hidden="true">
-                        <svg [lucideIcon]="ico.ArrowDown" [size]="18"></svg>
-                      </div>
-                    }
-                  </li>
-                }
-              </ol>
-            </section>
-          }
-
-          <!-- Challenges & decisions -->
-          <section class="mt-24" aria-labelledby="decisions-h">
-            <h2 id="decisions-h" class="display mb-10 text-[clamp(2rem,4vw,3rem)]">Challenges &amp; decisions</h2>
-            @if (p.decisions.length) {
-              <div appReveal stagger class="grid gap-4 md:grid-cols-2">
-                @for (d of p.decisions; track d.title) {
-                  <div data-reveal class="surface p-7">
-                    <h3 class="text-lg font-semibold">{{ d.title }}</h3>
-                    <p class="mt-3 leading-relaxed text-fog">{{ d.body }}</p>
-                  </div>
-                }
-              </div>
-            } @else {
-              <div appReveal class="flex items-start gap-4 rounded-2xl border border-dashed border-white/15 p-7 text-fog">
-                <svg [lucideIcon]="ico.NotebookPen" [size]="22" class="mt-0.5 shrink-0" style="color: var(--accent)"></svg>
-                <p class="leading-relaxed">
-                  A write-up of the key technical challenges and design decisions behind {{ p.name }} is in progress. In the meantime, I’m
-                  happy to walk you through it. <a [href]="'mailto:' + email" class="link-underline text-paper">Get in touch</a>.
-                </p>
-              </div>
-            }
-          </section>
-
-          <!-- Screenshots -->
-          <section class="mt-24" aria-labelledby="shots-h">
-            <h2 id="shots-h" class="display mb-10 text-[clamp(2rem,4vw,3rem)]">Screenshots</h2>
-            @if (p.screenshots.length) {
-              <div appReveal stagger class="grid gap-5 md:grid-cols-2">
-                @for (s of p.screenshots; track s.src) {
-                  <figure data-reveal class="overflow-hidden rounded-2xl border border-line bg-ink-900">
-                    <img [src]="s.src" [alt]="s.alt" loading="lazy" decoding="async" class="w-full" />
-                    @if (s.caption) {
-                      <figcaption class="px-5 py-4 text-sm text-fog">{{ s.caption }}</figcaption>
-                    }
-                  </figure>
-                }
-              </div>
-            } @else {
-              <div appReveal class="flex items-start gap-4 rounded-2xl border border-dashed border-white/15 p-7 text-fog">
-                <svg [lucideIcon]="ico.Image" [size]="22" class="mt-0.5 shrink-0" style="color: var(--accent)"></svg>
-                <p class="leading-relaxed">Screenshots for {{ p.name }} are coming soon.</p>
-              </div>
-            }
-          </section>
-
-          <!-- Stack -->
-          <section class="mt-24" aria-labelledby="stack-h">
-            <h2 id="stack-h" class="eyebrow mb-6">Tech stack</h2>
-            <ul class="flex flex-wrap gap-2.5">
-              @for (t of p.stack; track t.name) {
-                <li><app-tech-chip [tech]="t" /></li>
+          <div class="container-x mt-16">
+            <p class="eyebrow text-[var(--muted)]">Stack</p>
+            <ul class="mt-4 flex flex-wrap gap-2">
+              @for (s of p.stack; track s) {
+                <li class="chip">{{ s }}</li>
               }
             </ul>
-          </section>
+            @if (p.sourceNote) {
+              <p class="mt-8 font-mono text-[0.7rem] text-[var(--muted)]">{{ p.sourceNote }}</p>
+            }
+          </div>
+        </section>
 
-          <!-- Prev / next -->
-          <nav class="mt-28 grid gap-4 border-t border-line pt-10 sm:grid-cols-2" aria-label="More projects">
-            <a [routerLink]="['/projects', prev().slug]" class="group surface p-6 transition hover:border-white/20">
-              <span class="eyebrow flex items-center gap-2"><svg [lucideIcon]="ico.ArrowLeft" [size]="14"></svg> Previous</span>
-              <span class="display mt-3 block text-2xl transition-colors group-hover:text-brass">{{ prev().name }}</span>
-            </a>
-            <a [routerLink]="['/projects', next().slug]" class="group surface p-6 text-right transition hover:border-white/20">
-              <span class="eyebrow flex items-center justify-end gap-2">Next <svg [lucideIcon]="ico.ArrowRight" [size]="14"></svg></span>
-              <span class="display mt-3 block text-2xl transition-colors group-hover:text-brass">{{ next().name }}</span>
-            </a>
-          </nav>
-        </div>
+        <!-- Next -->
+        <a
+          [routerLink]="['/projects', next().slug]"
+          data-cursor="Next"
+          class="group block overflow-hidden rounded-t-[2rem] md:rounded-t-[2.5rem]"
+          [style.background]="next().theme.bg"
+          [style.color]="next().theme.ink"
+        >
+          <div class="container-x py-24 md:py-36">
+            <p class="eyebrow flex items-center gap-3" [style.color]="next().theme.accent">
+              Next project <svg [lucideIcon]="ico.ArrowRight" [size]="15" class="transition-transform duration-500 group-hover:translate-x-2"></svg>
+            </p>
+            <p class="display mt-6 text-[clamp(3.4rem,11vw,10rem)] transition-transform duration-1000 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-4">
+              {{ next().name }}
+            </p>
+            <p class="mt-4 max-w-xl opacity-70">{{ next().tagline }}</p>
+          </div>
+        </a>
       </article>
     } @else {
-      <section class="container-x flex min-h-[80svh] flex-col items-start justify-center pt-32 pb-24" aria-labelledby="nf-title">
-        <p class="eyebrow text-coral">404 · Not found</p>
-        <h1 id="nf-title" class="display mt-4 text-5xl">This project doesn’t exist (yet).</h1>
-        <a routerLink="/" fragment="projects" class="btn btn-primary mt-10">
-          <svg [lucideIcon]="ico.ArrowLeft" [size]="18"></svg> Back to all work
-        </a>
+      <section class="container-x flex min-h-[90svh] flex-col justify-center pt-32 pb-24" aria-labelledby="nf-title">
+        <p class="eyebrow text-ember">404</p>
+        <h1 id="nf-title" class="display mt-4 text-[clamp(3rem,8vw,7rem)] text-snow">This project doesn’t exist.</h1>
+        <a routerLink="/" fragment="work" class="btn btn-ember mt-10 w-fit"><svg [lucideIcon]="ico.ArrowLeft" [size]="17"></svg><span>Back to the work</span></a>
       </section>
     }
   `,
 })
 export default class ProjectDetailPage {
-  protected readonly ico = ICONS;
   /** Bound from the `:slug` route param (withComponentInputBinding). */
   readonly slug = input.required<string>();
 
-  protected readonly email = PROFILE.email;
+  protected readonly ico = ICONS;
   protected readonly project = computed(() => findProject(this.slug()));
+  protected readonly words = computed(() => this.project()?.name.split(' ') ?? []);
   private readonly index = computed(() => PROJECTS.findIndex((p) => p.slug === this.slug()));
-  protected readonly prev = computed(() => PROJECTS[(this.index() - 1 + PROJECTS.length) % PROJECTS.length]);
   protected readonly next = computed(() => PROJECTS[(this.index() + 1) % PROJECTS.length]);
+
+  protected readonly lead = computed(() => this.project()?.gallery.find((g) => g.kind === 'desktop'));
+  protected readonly rest = computed(() => {
+    const p = this.project();
+    const lead = this.lead();
+    return p ? p.gallery.filter((g) => g !== lead) : [];
+  });
+  protected readonly mobiles = computed(() => this.rest().filter((g) => g.kind === 'mobile'));
+  protected readonly desktops = computed(() => this.rest().filter((g) => g.kind === 'desktop'));
+  protected readonly diagrams = computed(() => this.rest().filter((g) => g.kind === 'diagram'));
 
   constructor() {
     const seo = inject(SeoService);
+    const doc = inject(DOCUMENT);
+
     effect(() => {
       const p = this.project();
+      // Match the page canvas (overscroll, behind rounded corners) to the project theme.
+      doc.body.style.backgroundColor = p?.theme.bg ?? '';
+      doc.documentElement.style.colorScheme = p?.theme.tone ?? '';
       seo.update(
         p
-          ? {
-              title: `${p.name} · Case study · ${PROFILE.fullName}`,
-              description: p.summary,
-              path: `/projects/${p.slug}`,
-              image: p.thumbnail ?? undefined,
-            }
-          : { title: `Project not found · ${PROFILE.fullName}`, description: PROFILE.tagline, path: '/' },
+          ? { title: `${p.name}: case study · ${PROFILE.fullName}`, description: p.summary, path: `/projects/${p.slug}` }
+          : { title: `Not found · ${PROFILE.fullName}`, description: PROFILE.tagline, path: '/' },
       );
+    });
+
+    inject(DestroyRef).onDestroy(() => {
+      doc.body.style.backgroundColor = '';
+      doc.documentElement.style.colorScheme = '';
     });
   }
 }

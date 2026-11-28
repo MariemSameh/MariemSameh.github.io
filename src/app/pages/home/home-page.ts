@@ -5,21 +5,23 @@ import { SectionNavService } from '../../core/navigation/section-nav.service';
 import { SeoService } from '../../core/seo/seo.service';
 import { About } from '../../sections/about/about';
 import { Contact } from '../../sections/contact/contact';
+import { Education } from '../../sections/education/education';
 import { Experience } from '../../sections/experience/experience';
+import { Expertise } from '../../sections/expertise/expertise';
 import { Hero } from '../../sections/hero/hero';
-import { Projects } from '../../sections/projects/projects';
-import { Skills } from '../../sections/skills/skills';
+import { Work } from '../../sections/work/work';
 
 @Component({
   selector: 'app-home-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Hero, About, Skills, Projects, Experience, Contact],
+  imports: [Hero, Work, About, Experience, Expertise, Education, Contact],
   template: `
     <app-hero />
+    <app-work />
     <app-about />
-    <app-skills />
-    <app-projects />
     <app-experience />
+    <app-expertise />
+    <app-education />
     <app-contact />
   `,
 })
@@ -37,8 +39,8 @@ export default class HomePage {
 
     afterNextRender(() => {
       const stop = sections.observe(NAV_ITEMS.map((n) => n.id));
-      // Fonts and images can shift layout after first paint; re-measure triggers once settled.
       document.fonts?.ready.then(() => motion.refreshScrollTriggers());
+      window.addEventListener('load', () => motion.refreshScrollTriggers(), { once: true });
       destroyRef.onDestroy(stop);
     });
   }
