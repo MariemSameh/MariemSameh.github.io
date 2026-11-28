@@ -4,14 +4,14 @@
 
 The portfolio of **Mariem Sameh Salah**, Software Engineer (backend). Live at **https://mariemsameh.github.io**.
 
-React 19 · TypeScript · Three.js / React Three Fiber · GSAP + ScrollTrigger · Lenis · Motion · Tailwind CSS 4 · Vite.
+Angular 22 (standalone components, signals, zoneless) · TypeScript · Three.js · GSAP + ScrollTrigger · Lenis · Tailwind CSS 4.
 
 ## The experience: six chapters, one universe
 
 | # | Chapter | What it does |
 | --- | --- | --- |
 | 01 | **The Portal** | Real preloader (fonts, portrait, 3D chunk), particles that assemble the name, enter with or without sound. Skippable, shown once per session. |
-| 02 | **The Universe** | A lazy-loaded R3F solar system. Six bodies (About, Skills, Projects, Experience, Education, Contact) open real content. A button list mirrors it for touch, keyboard and screen readers; a CSS orbit replaces it when WebGL is unavailable. |
+| 02 | **The Universe** | A lazy-loaded Three.js solar system (plain three.js, custom shaders). Six bodies (About, Skills, Projects, Experience, Education, Contact) open real content. A button list mirrors it for touch, keyboard and screen readers; a CSS orbit replaces it when WebGL is unavailable. |
 | 03 | **The Developer OS** | A small window manager: PROFILE / PROJECTS / SKILLS / EXPERIENCE / EDUCATION / RESUME.pdf / CONTACT / TERMINAL. Drag, focus, minimize, maximize, taskbar. Windows become sheets on phones. |
 | 04 | **The Engineering Lab** | Architecture explorer with a traced request, API explorer, database (ERD) explorer and a technology constellation, all built from the actual repositories. |
 | 05 | **Project Galaxy** | Each project is a world with its own palette and emblem, real screenshots in holographic frames, and a deep-linkable full-screen case study (`#case/<slug>`). Professional work and training projects follow. |
@@ -28,22 +28,22 @@ React 19 · TypeScript · Three.js / React Three Fiber · GSAP + ScrollTrigger �
 
 ```bash
 npm install
-npm run dev        # http://localhost:5173
+npm start          # http://localhost:4200
 npm test           # content integrity tests (Vitest)
-npm run build      # typecheck + production build → dist/
+npm run build      # production build → dist/mariem-portfolio/browser
 npm run deploy     # build + publish dist/ to the gh-pages branch
 ```
 
 End-to-end QA (uses your installed Chrome through `playwright-core`):
 
 ```bash
-npm run build && npx vite preview --port 4173   # in one terminal
+npm run build && npm run preview   # serves the build on :4173, in one terminal
 npm run qa                                       # desktop, mobile, reduced motion, no-WebGL
 ```
 
 ## Edit content
 
-Everything visible lives in `src/content/`; components never hard-code facts.
+Everything visible lives in `src/app/content/`; components never hard-code facts.
 
 | File | Holds |
 | --- | --- |
@@ -53,7 +53,7 @@ Everything visible lives in `src/content/`; components never hard-code facts.
 | `work.ts` | Professional products (STONE Middle East) and training projects |
 | `lab.ts` | Architecture models, API endpoints, database schemas and the technology constellation |
 
-`src/content/content.test.ts` checks that files exist, links are https, every universe target and lab reference resolves, and every ERD relation points at a real entity.
+`src/app/content/content.test.ts` checks that files exist, links are https, every universe target and lab reference resolves, and every ERD relation points at a real entity.
 
 ## Accuracy
 
@@ -64,7 +64,7 @@ Everything visible lives in `src/content/`; components never hard-code facts.
 
 ## Performance & accessibility
 
-* three.js (~245 kB gzip) loads only with the universe; large screens prefetch it during the intro. Its render loop stops when off-screen.
+* three.js (~112 kB gzip) loads only with the universe; large screens prefetch it during the intro. The scene is created and its shaders compiled in idle time, and its render loop stops when off-screen.
 * DPR is capped, particle counts scale with screen size, canvases pause in hidden tabs.
 * `prefers-reduced-motion`: no smooth scrolling, no reveals, no parallax or cursor effects; all content visible.
 * Skip link, focus management for dialogs, `Esc` everywhere, ARIA tabs/radios, keyboard-operable constellation.
@@ -72,4 +72,3 @@ Everything visible lives in `src/content/`; components never hard-code facts.
 ## Open items
 
 * `energy-home` and `quran-similarities` are private repositories. Make them public and set `repoUrl` in `projects.ts` to show source links.
-* three.js is pinned to r182 because React Three Fiber 9 still uses `THREE.Clock`, which logs a deprecation warning from r183.

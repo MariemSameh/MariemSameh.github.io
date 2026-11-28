@@ -8,7 +8,7 @@ import { join } from 'node:path';
 const run = (cmd, cwd) => execSync(cmd, { stdio: 'inherit', cwd });
 const out = (cmd, cwd) => execSync(cmd, { cwd }).toString().trim();
 
-const dist = 'dist';
+const dist = join('dist', 'mariem-portfolio', 'browser');
 const remote = out('git remote get-url origin');
 const sha = out('git rev-parse --short HEAD');
 

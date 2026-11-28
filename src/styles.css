@@ -1,0 +1,438 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/unbounded';
+@import '@fontsource-variable/manrope';
+@import '@fontsource-variable/jetbrains-mono';
+
+@theme {
+  --color-void: #070a13;
+  --color-deep: #10182b;
+  --color-deep-2: #16203a;
+  --color-electric: #4d8dff;
+  --color-violet: #9565ff;
+  --color-cyan: #55e6f2;
+  --color-ink: #f4f6ff;
+  --color-mist: #a6b2cc;
+  --color-dim: #6f7b96;
+
+  --font-display: 'Unbounded Variable', 'Manrope Variable', system-ui, sans-serif;
+  --font-sans: 'Manrope Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'Cascadia Code', monospace;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
+
+  --breakpoint-xs: 380px;
+}
+
+@layer base {
+/* ───────────── Base ───────────── */
+
+:root {
+  color-scheme: dark;
+  --gutter: clamp(1.1rem, 4vw, 3.5rem);
+  --header-h: 4.25rem;
+}
+
+html {
+  background: var(--color-void);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  scroll-padding-top: var(--header-h);
+  -webkit-tap-highlight-color: transparent;
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+
+body {
+  min-height: 100dvh;
+  overflow-x: clip;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+::selection {
+  background: rgb(149 101 255 / 0.45);
+  color: #fff;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-cyan);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+[tabindex='-1']:focus {
+  outline: none;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Custom cursor hides the native one only when JS enables it. */
+html.has-cursor,
+html.has-cursor * {
+  cursor: none !important;
+}
+html.has-cursor input,
+html.has-cursor textarea {
+  cursor: text !important;
+}
+
+}
+
+/* ───────────── Components ───────────── */
+
+@utility font-display {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+}
+
+/* No backdrop-filter here on purpose: these panels sit over animated canvases, and a
+   backdrop blur would be recomputed every frame. A denser fill gives the same look. */
+@utility glass {
+  background: linear-gradient(160deg, rgb(22 32 58 / 0.84), rgb(10 15 28 / 0.8));
+  border: 1px solid rgb(166 178 204 / 0.12);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.06),
+    0 30px 60px -30px rgb(0 0 0 / 0.7);
+}
+
+@utility glass-strong {
+  background: linear-gradient(160deg, rgb(22 32 58 / 0.86), rgb(10 15 28 / 0.82));
+  backdrop-filter: blur(24px) saturate(150%);
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
+  border: 1px solid rgb(166 178 204 / 0.14);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.07),
+    0 40px 80px -30px rgb(0 0 0 / 0.8);
+}
+
+/* Luminous hairline border. An outline follows border-radius and costs nothing to
+   rasterize (the previous mask-composite gradient border was expensive on large panels). */
+@utility glow-border {
+  outline: 1px solid rgb(85 230 242 / 0.24);
+  outline-offset: -1px;
+}
+
+@utility text-gradient {
+  background: linear-gradient(100deg, #f4f6ff 10%, #55e6f2 45%, #4d8dff 70%, #9565ff 95%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@utility eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--color-cyan);
+}
+
+@utility container-x {
+  width: 100%;
+  max-width: 88rem;
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@utility thin-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(166 178 204 / 0.25) transparent;
+}
+
+@layer components {
+.btn {
+  --btn-bg: rgb(16 24 43 / 0.6);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 2.9rem;
+  padding: 0.7rem 1.4rem;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 0.92rem;
+  letter-spacing: 0.01em;
+  color: var(--color-ink);
+  background: var(--btn-bg);
+  border: 1px solid rgb(166 178 204 / 0.18);
+  transition:
+    background 0.3s,
+    border-color 0.3s,
+    box-shadow 0.3s,
+    color 0.3s;
+  isolation: isolate;
+  white-space: nowrap;
+}
+.btn:hover {
+  border-color: rgb(85 230 242 / 0.55);
+  box-shadow: 0 0 0 4px rgb(85 230 242 / 0.08), 0 10px 40px -10px rgb(85 230 242 / 0.45);
+}
+.btn-primary {
+  border: 0;
+  color: #061019;
+  background: linear-gradient(110deg, #55e6f2, #4d8dff 55%, #9565ff);
+  background-size: 160% 100%;
+  background-position: 0% 0;
+  transition: background-position 0.6s var(--ease-out-expo), box-shadow 0.3s;
+  box-shadow: 0 12px 40px -12px rgb(77 141 255 / 0.7);
+}
+.btn-primary:hover {
+  background-position: 100% 0;
+  box-shadow: 0 16px 50px -12px rgb(149 101 255 / 0.8);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.28rem 0.7rem;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--color-mist);
+  background: rgb(16 24 43 / 0.7);
+  border: 1px solid rgb(166 178 204 / 0.14);
+  white-space: nowrap;
+}
+
+/* Fine background grid used in the lab & OS desktop. */
+.grid-bg {
+  background-image:
+    linear-gradient(rgb(166 178 204 / 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(166 178 204 / 0.05) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+}
+
+/* Reveal: animated by GSAP; content stays reachable (opacity only, never visibility). */
+.js-motion [data-reveal] {
+  opacity: 0;
+  transform: translateY(28px);
+}
+.js-motion [data-reveal='fade'],
+.js-motion [data-reveal][data-revealed] {
+  transform: none;
+}
+.js-motion [data-reveal][data-revealed] {
+  opacity: 1;
+}
+
+/* Scan line for holographic panels. */
+@keyframes scan {
+  0% {
+    transform: translateY(-100%);
+  }
+  100% {
+    transform: translateY(100%);
+  }
+}
+/* A thin light band that sweeps down the panel. */
+.holo-scan::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 16%;
+  background: linear-gradient(to bottom, transparent, rgb(85 230 242 / 0.12) 55%, transparent);
+  transform: translateY(-100%);
+  pointer-events: none;
+}
+
+/* Sweep once on hover (an always-running sweep inside a rounded, clipped panel forced a
+   repaint of the whole page every frame). */
+.holo-scan:hover::after {
+  animation: scan-band 1.6s cubic-bezier(0.4, 0, 0.2, 1) 1;
+}
+
+@keyframes scan-band {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(625%);
+  }
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes spin-slow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.8);
+    opacity: 0.8;
+  }
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+@keyframes caret {
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes dash {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+/* ───────────── Reduced motion ───────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .js-motion [data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Kinetic typography (hero name). */
+.kinetic-letter {
+  transition:
+    transform 1.2s var(--ease-out-expo),
+    opacity 0.9s ease;
+  will-change: transform;
+  opacity: 0;
+  transform: translate3d(0, 110%, 0) rotate(8deg);
+}
+.kinetic-letter.is-on {
+  opacity: 1;
+  transform: none;
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ───────────── Angular enter / leave animations (animate.enter / animate.leave) ───────────── */
+
+@keyframes a-fade-in {
+  from { opacity: 0; }
+}
+@keyframes a-fade-out {
+  to { opacity: 0; }
+}
+@keyframes a-pop-in {
+  from { opacity: 0; transform: translateY(24px) scale(0.96); }
+}
+@keyframes a-rise {
+  from { opacity: 0; transform: translateY(14px); }
+}
+@keyframes a-slide-in {
+  from { opacity: 0; transform: translateX(20px); }
+}
+@keyframes a-window-in {
+  from { opacity: 0; transform: translateY(30px) scale(0.88); }
+}
+@keyframes a-window-out {
+  to { opacity: 0; transform: translateY(20px) scale(0.9); }
+}
+@keyframes a-menu-in {
+  from { clip-path: circle(0% at calc(100% - 3rem) 2.1rem); }
+  to { clip-path: circle(150% at calc(100% - 3rem) 2.1rem); }
+}
+@keyframes a-menu-out {
+  from { clip-path: circle(150% at calc(100% - 3rem) 2.1rem); }
+  to { clip-path: circle(0% at calc(100% - 3rem) 2.1rem); }
+}
+@keyframes a-portal-in {
+  from { clip-path: circle(0% at 50% 50%); }
+  to { clip-path: circle(150% at 50% 50%); }
+}
+@keyframes a-portal-out {
+  from { clip-path: circle(150% at 50% 50%); }
+  to { clip-path: circle(0% at 50% 50%); }
+}
+
+.anim-fade-in { animation: a-fade-in 0.5s ease both; }
+.anim-fade-out { animation: a-fade-out 0.35s ease both; }
+.anim-pop-in { animation: a-pop-in 0.5s var(--ease-out-expo) both; }
+.anim-rise { animation: a-rise 0.55s var(--ease-out-expo) both; }
+.anim-slide-in { animation: a-slide-in 0.35s var(--ease-out-expo) both; }
+.anim-window-in { animation: a-window-in 0.42s var(--ease-out-expo) both; }
+.anim-window-out { animation: a-window-out 0.3s ease both; }
+.anim-menu-in { animation: a-menu-in 0.7s var(--ease-in-out-quart) both; }
+.anim-menu-out { animation: a-menu-out 0.55s var(--ease-in-out-quart) both; }
+.anim-portal-in { animation: a-portal-in 0.9s var(--ease-in-out-quart) both; }
+.anim-portal-out { animation: a-portal-out 0.7s var(--ease-in-out-quart) both; }
+
+/* Minimized OS windows fly down to the taskbar. */
+.win {
+  transition:
+    opacity 0.42s var(--ease-out-expo),
+    transform 0.42s var(--ease-out-expo);
+}
+.win.is-minimized {
+  opacity: 0;
+  transform: translateY(300px) scale(0.6);
+  pointer-events: none;
+}
+
+/* Staged hero entrance: add .is-on to play; --d sets the delay. */
+.stage {
+  opacity: 0;
+  transform: translateY(22px);
+  transition:
+    opacity 1s var(--ease-out-expo),
+    transform 1s var(--ease-out-expo);
+  transition-delay: var(--d, 0ms);
+}
+.stage.is-on {
+  opacity: 1;
+  transform: none;
+}
