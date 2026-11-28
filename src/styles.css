@@ -1,0 +1,296 @@
+/* Fonts (self-hosted, variable, latin subset is picked automatically via unicode-range) */
+@import '@fontsource-variable/fraunces/full.css';
+@import '@fontsource-variable/fraunces/full-italic.css';
+@import '@fontsource-variable/inter/wght.css';
+@import '@fontsource-variable/jetbrains-mono/wght.css';
+
+@import 'tailwindcss';
+
+/* ------------------------------------------------------------------
+   Design tokens: "Engineering Blueprint"
+   Deep navy ink + charcoal, warm brass as the signature accent,
+   tide (teal) as the cool counterpoint, coral + sky used sparingly.
+------------------------------------------------------------------- */
+@theme {
+  --font-display: 'Fraunces Variable', ui-serif, Georgia, serif;
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-ink-950: #060a13;
+  --color-ink-900: #0a1120;
+  --color-ink-850: #0d1628;
+  --color-ink-800: #111c32;
+  --color-ink-700: #1a2742;
+  --color-ink-600: #263553;
+  --color-charcoal: #16181d;
+
+  --color-paper: #eef2f8;
+  --color-mist: #c3cddd;
+  --color-fog: #8e9bb2;
+  --color-line: rgb(148 163 184 / 0.14);
+
+  --color-brass: #e8b86d;
+  --color-brass-soft: #f3d7a6;
+  --color-tide: #6fcab9;
+  --color-coral: #ef9a7f;
+  --color-sky: #8fb8f0;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --animate-orbit: orbit 28s linear infinite;
+  --animate-pulse-dot: pulse-dot 2.4s ease-in-out infinite;
+
+  @keyframes orbit {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @keyframes pulse-dot {
+    0%,
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.45;
+      transform: scale(0.8);
+    }
+  }
+}
+
+/* ------------------------------------------------------------------ Base */
+@layer base {
+  html {
+    color-scheme: dark;
+    background: var(--color-ink-950);
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    @apply bg-ink-950 font-sans text-mist antialiased;
+    overflow-x: clip;
+    min-height: 100dvh;
+  }
+
+  ::selection {
+    background: rgb(232 184 109 / 0.35);
+    color: var(--color-paper);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply text-paper;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  section[id] {
+    scroll-margin-top: 5.5rem;
+  }
+
+  /* Sections receive programmatic focus after in-page navigation; no ring needed. */
+  section[tabindex='-1']:focus,
+  main:focus {
+    outline: none;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brass);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+
+  img {
+    max-width: 100%;
+    height: auto;
+  }
+}
+
+/* ------------------------------------------------------------------ Components */
+@layer components {
+  .container-x {
+    @apply mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-12;
+  }
+
+  /* Blueprint grid backdrop */
+  .blueprint {
+    background-image:
+      linear-gradient(to right, rgb(148 163 184 / 0.06) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(148 163 184 / 0.06) 1px, transparent 1px);
+    background-size: 56px 56px;
+  }
+
+  .grain::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.05;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .eyebrow {
+    @apply font-mono text-[0.72rem] tracking-[0.18em] text-fog uppercase;
+  }
+
+  .display {
+    @apply font-display text-paper;
+    font-optical-sizing: auto;
+    font-variation-settings:
+      'SOFT' 50,
+      'WONK' 0;
+    letter-spacing: -0.02em;
+  }
+
+  .display-italic {
+    font-style: italic;
+    font-variation-settings:
+      'SOFT' 100,
+      'WONK' 1;
+  }
+
+  /* Surfaces: subtle glass only where it adds depth */
+  .surface {
+    @apply relative rounded-3xl border border-line;
+    background: linear-gradient(160deg, rgb(17 28 50 / 0.72), rgb(10 17 32 / 0.6));
+    box-shadow:
+      0 1px 0 0 rgb(255 255 255 / 0.04) inset,
+      0 30px 60px -30px rgb(0 0 0 / 0.6);
+  }
+
+  .glass {
+    @apply border border-white/10;
+    background: rgb(13 22 40 / 0.6);
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+  }
+
+  /* Pointer spotlight (driven by appSpotlight → --mx / --my) */
+  .spotlight {
+    --mx: 50%;
+    --my: 50%;
+    --spot: rgb(232 184 109 / 0.1);
+  }
+  .spotlight::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    background: radial-gradient(420px circle at var(--mx) var(--my), var(--spot), transparent 60%);
+    z-index: 0;
+  }
+  .spotlight:hover::before {
+    opacity: 1;
+  }
+
+  /* Buttons */
+  .btn {
+    @apply relative inline-flex min-h-12 items-center justify-center gap-2.5 rounded-full px-6 text-[0.95rem] font-medium whitespace-nowrap transition duration-300 select-none;
+    transition-timing-function: var(--ease-out-expo);
+  }
+  .btn-primary {
+    @apply bg-brass text-ink-950 hover:bg-brass-soft;
+    box-shadow: 0 10px 30px -10px rgb(232 184 109 / 0.55);
+  }
+  .btn-primary:hover {
+    transform: translateY(-2px);
+  }
+  .btn-ghost {
+    @apply border border-white/15 text-paper hover:border-brass/60 hover:text-brass-soft;
+    background: rgb(255 255 255 / 0.02);
+  }
+  .btn-ghost:hover {
+    transform: translateY(-2px);
+  }
+
+  .icon-btn {
+    @apply inline-flex size-11 items-center justify-center rounded-full border border-white/12 text-mist transition duration-300 hover:border-brass/60 hover:text-brass;
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 text-[0.8rem] text-mist;
+  }
+
+  .link-underline {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 0% 1px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    transition: background-size 0.4s var(--ease-out-expo);
+  }
+  .link-underline:hover,
+  .link-underline:focus-visible {
+    background-size: 100% 1px;
+  }
+
+  /* Accent theming per project (data-accent="brass|tide|coral|sky") */
+  [data-accent='brass'] {
+    --accent: var(--color-brass);
+    --accent-rgb: 232 184 109;
+  }
+  [data-accent='tide'] {
+    --accent: var(--color-tide);
+    --accent-rgb: 111 202 185;
+  }
+  [data-accent='coral'] {
+    --accent: var(--color-coral);
+    --accent-rgb: 239 154 127;
+  }
+  [data-accent='sky'] {
+    --accent: var(--color-sky);
+    --accent-rgb: 143 184 240;
+  }
+
+  .sr-only-focusable:not(:focus) {
+    @apply sr-only;
+  }
+}
+
+/* ------------------------------------------------------------------ Hero intro (CSS-only, so it never waits for JS libraries) */
+@keyframes intro-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--rise, 36px));
+  }
+}
+.intro {
+  animation: intro-rise 1.2s var(--ease-out-expo) both;
+  animation-delay: calc(var(--i, 0) * 90ms + 80ms);
+}
+
+/* ------------------------------------------------------------------ View transitions between routes */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.45s;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ------------------------------------------------------------------ Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
