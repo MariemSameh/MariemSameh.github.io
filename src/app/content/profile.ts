@@ -15,7 +15,6 @@ export const PROFILE: Profile = {
   photo: {
     src: '/images/mariem-1100.webp',
     srcSmall: '/images/mariem-640.webp',
-    close: '/images/mariem-close.webp',
     alt: 'Mariem Sameh smiling in a white hijab and black blazer, in front of a glass building',
   },
   cvUrl: '/cv/Mariem-Sameh-CV.pdf',

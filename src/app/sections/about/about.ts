@@ -1,14 +1,13 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { ABOUT } from '../../content/about';
 import { PROFILE } from '../../content/profile';
-import { ParallaxDirective } from '../../core/motion/parallax.directive';
 import { RevealDirective } from '../../core/motion/reveal.directive';
 
 /** The one light "paper" spread on the site: an editorial break in the dark rhythm. */
 @Component({
   selector: 'app-about',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RevealDirective, ParallaxDirective],
+  imports: [RevealDirective],
   host: { class: 'relative z-10 block' },
   template: `
     <section id="about" aria-labelledby="about-title" class="rounded-t-[2rem] bg-paper py-28 text-paper-ink md:rounded-t-[2.5rem] md:py-40">
@@ -19,28 +18,8 @@ import { RevealDirective } from '../../core/motion/reveal.directive';
         </div>
 
         <div class="mt-14 grid gap-14 lg:grid-cols-12 lg:gap-10">
-          <!-- Portrait -->
-          <figure class="lg:col-span-4">
-            <div appReveal="clip" class="relative aspect-[4/5] overflow-hidden rounded-[1.5rem] bg-paper-2">
-              <img
-                appParallax="6"
-                [parallaxScale]="1.12"
-                [src]="profile.photo.close"
-                [alt]="profile.photo.alt"
-                width="700"
-                height="875"
-                loading="lazy"
-                decoding="async"
-                class="h-full w-full object-cover"
-              />
-            </div>
-            <figcaption class="mt-4 flex justify-between font-mono text-[0.68rem] tracking-[0.14em] text-paper-muted uppercase">
-              <span>Software Engineer</span><span>Giza</span>
-            </figcaption>
-          </figure>
-
           <!-- Story -->
-          <div class="lg:col-span-8 lg:pl-10">
+          <div class="lg:col-span-10 lg:col-start-3">
             <h2 id="about-title" appReveal="lines" class="display text-[clamp(2.5rem,5.6vw,5.4rem)]">
               {{ about.lead }}
             </h2>

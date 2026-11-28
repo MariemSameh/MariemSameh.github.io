@@ -54,7 +54,7 @@ import { SocialIcon } from '../../shared/social-icon/social-icon';
             appMagnetic
             [href]="profile.cvUrl"
             [attr.download]="profile.cvFileName"
-            class="btn btn-line hidden !min-h-10 !px-5 text-[0.82rem] text-snow md:inline-flex"
+            class="btn btn-line hidden !min-h-10 !px-5 text-[0.82rem] text-snow mix-blend-difference md:inline-flex"
           >
             <svg [lucideIcon]="ico.Download" [size]="15"></svg><span>CV</span>
           </a>

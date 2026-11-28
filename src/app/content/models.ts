@@ -27,7 +27,7 @@ export interface Profile {
   /** Hero headline, split into lines. The `em` line is set in italic accent. */
   readonly headline: readonly { readonly text: string; readonly em?: boolean }[];
   readonly intro: string;
-  readonly photo: { readonly src: string; readonly srcSmall: string; readonly close: string; readonly alt: string };
+  readonly photo: { readonly src: string; readonly srcSmall: string; readonly alt: string };
   readonly cvUrl: string;
   readonly cvFileName: string;
   readonly email: string;
