@@ -80,7 +80,7 @@ export function TechConstellation() {
               const lit = a === focusId || b === focusId;
               return <line key={`${a}-${b}`} x1={p.x} y1={p.y} x2={q.x} y2={q.y} stroke={lit ? '#55E6F2' : 'rgb(166 178 204 / .14)'} strokeWidth={lit ? 1.6 : 1} strokeDasharray={lit ? '5 5' : undefined} style={lit && !reduced ? { animation: 'dash 1.2s linear infinite' } : undefined} />;
             })}
-            {TECH_NODES.map((n, i) => {
+            {TECH_NODES.map((n) => {
               const p = pos[n.id]!;
               const c = colorOf(n);
               const isSel = n.id === selected;
@@ -113,7 +113,7 @@ export function TechConstellation() {
                   style={{ transition: 'opacity .3s' }}
                   data-cursor="Inspect"
                 >
-                  <g style={!reduced ? { animation: `float ${6 + (i % 5)}s ease-in-out ${(i % 7) * 0.4}s infinite` } : undefined}>
+                  <g>
                     <circle r={r * 3.2} fill={c} opacity={lit ? 0.16 : 0.06} />
                     <circle className="ring" r={r + 4} fill="none" stroke={isSel ? c : 'transparent'} strokeWidth="1.2" />
                     <circle r={r} fill={c} style={{ filter: `drop-shadow(0 0 ${lit ? 10 : 4}px ${c})` }} />

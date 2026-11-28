@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type MutableRefObject } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type MutableRefObject } from 'react';
 import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import * as THREE from 'three';
 import { CELESTIAL_BODIES } from '../../content/profile';
@@ -233,9 +233,12 @@ function Planet({
       const x = Math.min(size.width - half, Math.max(half, (tmp.x * 0.5 + 0.5) * size.width));
       const y = (-tmp.y * 0.5 + 0.5) * size.height;
       const behind = tmp.z > 1;
+      // Only write what changed: attribute/opacity writes force a style recalc.
       el.style.transform = `translate3d(${x.toFixed(1)}px, ${(y - orbit.size * 60 - 18).toFixed(1)}px, 0) translate(-50%, -100%)`;
-      el.style.opacity = behind ? '0' : String(0.55 + uniforms.uHover.value * 0.45);
-      el.dataset['active'] = isHover ? 'true' : 'false';
+      const op = behind ? '0' : (0.55 + uniforms.uHover.value * 0.45).toFixed(2);
+      if (el.style.opacity !== op) el.style.opacity = op;
+      const act = isHover ? 'true' : 'false';
+      if (el.dataset['active'] !== act) el.dataset['active'] = act;
     }
   });
 
@@ -338,6 +341,15 @@ function Rig({ progressRef, reduced }: { progressRef: MutableRefObject<number>; 
   return null;
 }
 
+/** Compiles every shader once the scene is mounted (idle time), not on the first visible frame. */
+function Precompile() {
+  const { gl, scene, camera } = useThree();
+  useLayoutEffect(() => {
+    gl.compile(scene, camera);
+  }, [gl, scene, camera]);
+  return null;
+}
+
 function Clock({ timeRef, paused }: { timeRef: MutableRefObject<number>; paused: boolean }) {
   useFrame((_, dt) => {
     if (!paused) timeRef.current += Math.min(dt, 0.05);
@@ -367,8 +379,8 @@ export default function UniverseScene(props: UniverseSceneProps) {
 
   return (
     <Canvas
-      frameloop={active ? (reduced ? 'demand' : 'always') : 'never'}
-      dpr={[1, mobile ? 1.5 : 1.75]}
+      frameloop={active && !reduced ? 'always' : 'demand'}
+      dpr={[1, mobile ? 1.5 : 1.5]}
       camera={{ position: [0, 4.2, 15], fov: 45, near: 0.1, far: 100 }}
       gl={{ antialias: !mobile, alpha: true, powerPreference: 'high-performance' }}
       onPointerMissed={() => setHovered(null)}
@@ -385,6 +397,7 @@ export default function UniverseScene(props: UniverseSceneProps) {
           <Planet body={b} orbit={ORBITS[i]!} index={i} glow={glow} hovered={hovered} setHovered={setHovered} onSelect={onSelect} labels={labels} timeRef={timeRef} />
         </group>
       ))}
+      <Precompile />
     </Canvas>
   );
 }

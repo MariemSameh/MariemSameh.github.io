@@ -41,7 +41,17 @@ function OrbitFallback({ onSelect }: { onSelect: (b: CelestialBody) => void }) {
  * and stays in sync with the hovered planet.
  */
 export function Universe({ reduced }: { reduced: boolean }) {
-  const [sectionRef, near] = useInView<HTMLElement>('400px');
+  const [sectionRef, nearView] = useInView<HTMLElement>('900px');
+  // Creating the WebGL context and compiling shaders blocks the main thread for ~150 ms.
+  // On large screens do it in idle time shortly after load, so it never lands mid-scroll.
+  const [warm, setWarm] = useState(false);
+  useEffect(() => {
+    if (window.innerWidth < 1024) return;
+    const ric = (window as unknown as { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
+    const t = window.setTimeout(() => (ric ? ric(() => setWarm(true), { timeout: 2000 }) : setWarm(true)), 1200);
+    return () => window.clearTimeout(t);
+  }, []);
+  const near = nearView || warm;
   const [stageRef, visible] = useVisible<HTMLDivElement>('100px');
   const [webgl] = useState(() => hasWebGL());
   const [hovered, setHovered] = useState<number | null>(null);

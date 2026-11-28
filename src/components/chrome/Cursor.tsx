@@ -45,6 +45,7 @@ export function Cursor() {
     const particles: Particle[] = [];
     let raf = 0;
     let lastEmit = 0;
+    let dirty = false;
 
     const onMove = (e: PointerEvent) => {
       if (e.pointerType !== 'mouse') return;
@@ -101,7 +102,9 @@ export function Cursor() {
       ring.style.transform = `translate3d(${ringPos.x}px, ${ringPos.y}px, 0) scale(${scale})`;
       label.style.transform = `translate3d(${ringPos.x}px, ${ringPos.y}px, 0)`;
 
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      // Only touch the full-screen canvas while there is a trail to draw or erase.
+      if (particles.length || dirty) ctx.clearRect(0, 0, canvas.width, canvas.height);
+      dirty = particles.length > 0;
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i]!;
         p.x += p.vx;

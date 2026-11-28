@@ -54,9 +54,13 @@ export function Mark({ size = 32 }: { size?: number }) {
   );
 }
 
-export function Header({ active }: { active: ChapterId }) {
+/** Owns the active-chapter state so chapter changes re-render only the header, not the whole site. */
+export function Header() {
+  const active = useActiveChapter();
   const [menuOpen, setMenuOpen] = useState(false);
-  const [progress, setProgress] = useState(0);
+  // Scroll progress is written straight to the DOM: no React render per scroll frame.
+  const [scrolled, setScrolled] = useState(false);
+  const barRef = useRef<HTMLSpanElement>(null);
   const menuBtnRef = useRef<HTMLButtonElement>(null);
   const chapter = CHAPTERS.find((c) => c.id === active) ?? CHAPTERS[0]!;
 
@@ -66,7 +70,9 @@ export function Header({ active }: { active: ChapterId }) {
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(() => {
         const max = document.documentElement.scrollHeight - window.innerHeight;
-        setProgress(max > 0 ? window.scrollY / max : 0);
+        const p = max > 0 ? window.scrollY / max : 0;
+        if (barRef.current) barRef.current.style.transform = `scaleX(${p})`;
+        setScrolled(p > 0.004);
       });
     };
     onScroll();
@@ -101,7 +107,7 @@ export function Header({ active }: { active: ChapterId }) {
 
   return (
     <>
-      <header className={`fixed inset-x-0 top-0 z-50 transition-[background-color,backdrop-filter,border-color] duration-500 ${progress > 0.004 ? 'border-b border-mist/8 bg-void/70 backdrop-blur-xl' : 'border-b border-transparent'}`}>
+      <header className={`fixed inset-x-0 top-0 z-50 transition-[background-color,border-color] duration-500 ${scrolled ? 'border-b border-mist/8 bg-void/92' : 'border-b border-transparent'}`}>
         <div className="container-x flex h-[var(--header-h)] items-center justify-between gap-4">
           <a
             href="#portal"
@@ -127,7 +133,7 @@ export function Header({ active }: { active: ChapterId }) {
               <span className="font-mono text-[11px] text-cyan">{chapter.number}</span>
               <span className="font-mono text-[11px] tracking-[0.18em] text-ink/90 uppercase">{chapter.title}</span>
               <span className="relative h-px w-24 overflow-hidden bg-mist/20">
-                <span className="absolute inset-y-0 left-0 bg-gradient-to-r from-cyan to-violet" style={{ width: `${progress * 100}%` }} />
+                <span ref={barRef} className="absolute inset-0 origin-left scale-x-0 bg-gradient-to-r from-cyan to-violet will-change-transform" />
               </span>
             </div>
           </div>
@@ -154,7 +160,7 @@ export function Header({ active }: { active: ChapterId }) {
               aria-label="Open navigation"
               aria-expanded={menuOpen}
               aria-controls="site-menu"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-mist/15 bg-deep/60 backdrop-blur-md transition hover:border-cyan/50"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-mist/15 bg-deep/90 transition hover:border-cyan/50"
               data-cursor="Menu"
             >
               <Menu size={18} aria-hidden="true" />

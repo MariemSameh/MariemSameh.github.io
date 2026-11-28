@@ -35,7 +35,7 @@ export function SoundToggle({ compact = false }: { compact?: boolean }) {
       aria-label={on ? 'Turn sound off (M)' : 'Turn sound on (M)'}
       title={on ? 'Sound on · press M to mute' : 'Sound off · press M to enable'}
       data-cursor={on ? 'Mute' : 'Sound'}
-      className="group inline-flex h-10 items-center gap-2.5 rounded-full border border-mist/15 bg-deep/60 px-3.5 font-mono text-[11px] tracking-[0.16em] text-mist uppercase backdrop-blur-md transition hover:border-cyan/50 hover:text-ink"
+      className="group inline-flex h-10 items-center gap-2.5 rounded-full border border-mist/15 bg-deep/90 px-3.5 font-mono text-[11px] tracking-[0.16em] text-mist uppercase transition hover:border-cyan/50 hover:text-ink"
     >
       <span ref={barsRef} aria-hidden="true" className="flex h-3.5 items-end gap-[3px]">
         {[0, 1, 2, 3].map((i) => (

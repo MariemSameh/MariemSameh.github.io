@@ -9,6 +9,8 @@ interface Star {
   r: number;
   hue: number;
   tw: number;
+  color: string;
+  size: number;
 }
 
 const HUES = [190, 218, 262, 230];
@@ -28,6 +30,9 @@ export function Starfield({ reduced }: { reduced: boolean }) {
     let h = 0;
     let dpr = 1;
     let stars: Star[] = [];
+    // Background + nebula are static: render them once per resize and blit each frame.
+    const bg = document.createElement('canvas');
+    const bgCtx = bg.getContext('2d', { alpha: false })!;
     let raf = 0;
     let running = true;
     const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
@@ -37,7 +42,7 @@ export function Starfield({ reduced }: { reduced: boolean }) {
     let lastWarp = ui.get().warp;
 
     const resize = () => {
-      dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+      dpr = Math.min(window.devicePixelRatio || 1, 1.25);
       // Size from the CSS box (never write an inline width: on mobile a too-wide fixed
       // element would expand the layout viewport).
       w = canvas.clientWidth || document.documentElement.clientWidth;
@@ -46,35 +51,35 @@ export function Starfield({ reduced }: { reduced: boolean }) {
       canvas.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       const count = Math.round(Math.min(520, (w * h) / 3400));
-      stars = Array.from({ length: count }, () => ({
-        x: Math.random() * w,
-        y: Math.random() * h,
-        z: Math.random() ** 1.8,
-        r: Math.random() * 1.1 + 0.25,
-        hue: HUES[Math.floor(Math.random() * HUES.length)]!,
-        tw: Math.random() * Math.PI * 2,
-      }));
+      stars = Array.from({ length: count }, () => {
+        const z = Math.random() ** 1.8;
+        const depth = 0.25 + z * 0.75;
+        const hue = HUES[Math.floor(Math.random() * HUES.length)]!;
+        const r = Math.random() * 1.1 + 0.25;
+        return { x: Math.random() * w, y: Math.random() * h, z, r, hue, tw: Math.random() * Math.PI * 2, color: `hsl(${hue} 90% ${Math.round(78 + depth * 18)}%)`, size: r * (0.6 + depth * 0.8) * 1.7 };
+      });
+      bg.width = canvas.width;
+      bg.height = canvas.height;
+      bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      bgCtx.fillStyle = '#070A13';
+      bgCtx.fillRect(0, 0, w, h);
+      const g1 = bgCtx.createRadialGradient(w * 0.78, h * 0.18, 0, w * 0.78, h * 0.18, Math.max(w, h) * 0.55);
+      g1.addColorStop(0, 'rgba(149,101,255,0.13)');
+      g1.addColorStop(1, 'rgba(149,101,255,0)');
+      bgCtx.fillStyle = g1;
+      bgCtx.fillRect(0, 0, w, h);
+      const g2 = bgCtx.createRadialGradient(w * 0.15, h * 0.85, 0, w * 0.15, h * 0.85, Math.max(w, h) * 0.5);
+      g2.addColorStop(0, 'rgba(77,141,255,0.11)');
+      g2.addColorStop(1, 'rgba(77,141,255,0)');
+      bgCtx.fillStyle = g2;
+      bgCtx.fillRect(0, 0, w, h);
       if (reduced) draw(0);
     };
 
-    const drawNebula = (t: number) => {
-      const g1 = ctx.createRadialGradient(w * 0.78 + mouse.x * 20, h * 0.18, 0, w * 0.78, h * 0.18, Math.max(w, h) * 0.55);
-      g1.addColorStop(0, 'rgba(149,101,255,0.13)');
-      g1.addColorStop(1, 'rgba(149,101,255,0)');
-      ctx.fillStyle = g1;
-      ctx.fillRect(0, 0, w, h);
-      const drift = Math.sin(t * 0.00008) * 0.05;
-      const g2 = ctx.createRadialGradient(w * (0.15 + drift), h * 0.85, 0, w * 0.15, h * 0.85, Math.max(w, h) * 0.5);
-      g2.addColorStop(0, 'rgba(77,141,255,0.11)');
-      g2.addColorStop(1, 'rgba(77,141,255,0)');
-      ctx.fillStyle = g2;
-      ctx.fillRect(0, 0, w, h);
-    };
-
     function draw(t: number) {
-      ctx.fillStyle = '#070A13';
-      ctx.fillRect(0, 0, w, h);
-      drawNebula(t);
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.drawImage(bg, 0, 0);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       const level = sound.level();
       const cx = w / 2;
       const cy = h / 2;
@@ -100,11 +105,12 @@ export function Starfield({ reduced }: { reduced: boolean }) {
           x = x + (dx / d) * warp * 14 * depth;
           y = y + (dy / d) * warp * 14 * depth;
         } else {
-          ctx.fillStyle = `hsla(${s.hue}, 90%, ${78 + depth * 18}%, ${alpha})`;
-          ctx.beginPath();
-          ctx.arc(x, y, s.r * (0.6 + depth * 0.8) * (1 + level * 0.6), 0, Math.PI * 2);
-          ctx.fill();
+          const size = s.size * (1 + level * 0.6);
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = s.color;
+          ctx.fillRect(x - size / 2, y - size / 2, size, size);
         }
+        ctx.globalAlpha = 1;
         if (warp > 0.01) {
           s.x = x - mouse.x * 18 * depth;
           s.y = y - mouse.y * 12 * depth + ((scrollY * 0.04 * depth) % h);
@@ -118,6 +124,11 @@ export function Starfield({ reduced }: { reduced: boolean }) {
 
     const loop = (t: number) => {
       if (!running) return;
+      // A case study covers the whole screen: nothing to draw underneath.
+      if (ui.get().caseStudy) {
+        raf = requestAnimationFrame(loop);
+        return;
+      }
       mouse.x += (mouse.tx - mouse.x) * 0.05;
       mouse.y += (mouse.ty - mouse.y) * 0.05;
       const nowWarp = ui.get().warp;

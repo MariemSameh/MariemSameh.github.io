@@ -7,7 +7,7 @@ import { startMotion } from './lib/motion';
 import { hasWebGL } from './lib/webgl';
 import { BackToTop } from './components/chrome/BackToTop';
 import { Cursor } from './components/chrome/Cursor';
-import { Header, useActiveChapter, useScrollToHashOnLoad } from './components/chrome/Header';
+import { Header, useScrollToHashOnLoad } from './components/chrome/Header';
 import { ShortcutsDialog, useGlobalShortcuts } from './components/chrome/Shortcuts';
 import { Starfield } from './components/chrome/Starfield';
 import { NextChapter } from './components/contact/NextChapter';
@@ -36,7 +36,6 @@ export function App() {
   const reduced = useReducedMotion();
   const fine = useFinePointer();
   const [phase, setPhase] = useState<Phase>('loading');
-  const active = useActiveChapter();
 
   useGlobalShortcuts();
   useEffect(() => sound.autoStart(), []);
@@ -96,7 +95,7 @@ export function App() {
       <AnimatePresence>{phase === 'intro' && <Intro key="intro" reduced={reduced} onEnter={enter} />}</AnimatePresence>
 
       <div inert={phase !== 'ready'} aria-hidden={phase !== 'ready'}>
-        <Header active={active} />
+        <Header />
         <main className="overflow-x-clip">
           <Hero play={phase === 'ready'} reduced={reduced} />
           <Universe reduced={reduced} />

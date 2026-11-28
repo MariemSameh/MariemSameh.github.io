@@ -131,7 +131,7 @@ export function ArchitectureExplorer() {
           animate={{ opacity: 1, x: 0 }}
           exit={{ opacity: 0, x: -10 }}
           transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-          className="glass holo-scan relative self-start overflow-hidden rounded-3xl p-6 sm:p-7 lg:sticky lg:top-24"
+          className="glass holo-scan relative self-start overflow-hidden rounded-3xl p-6 sm:p-7"
           aria-live="polite"
         >
           <p className="eyebrow">Layer · {layer.tech}</p>

@@ -74,11 +74,10 @@ export function Hero({ play, reduced }: { play: boolean; reduced: boolean }) {
 
   const fade = (delay: number) => ({
     style: {
-      transition: 'opacity 1s cubic-bezier(.16,1,.3,1), transform 1s cubic-bezier(.16,1,.3,1), filter 1s',
+      transition: 'opacity 1s cubic-bezier(.16,1,.3,1), transform 1s cubic-bezier(.16,1,.3,1)',
       transitionDelay: `${delay}ms`,
       opacity: play ? 1 : 0,
       transform: play ? 'none' : 'translateY(22px)',
-      filter: play ? 'none' : 'blur(6px)',
     },
   });
 
@@ -166,7 +165,7 @@ export function Hero({ play, reduced }: { play: boolean; reduced: boolean }) {
                 <span className="absolute -top-1 left-1/2 h-1.5 w-1.5 rounded-full bg-violet shadow-[0_0_12px_#9565FF]" />
               </div>
 
-              <div className="glow-border holo-scan relative overflow-hidden rounded-[2rem] bg-deep shadow-[0_40px_120px_-30px_rgb(77_141_255/0.55)] [transform:translateZ(20px)]">
+              <div className="glow-border holo-scan relative overflow-hidden rounded-[2rem] bg-deep shadow-[0_30px_70px_-30px_rgb(77_141_255/0.55)] [transform:translateZ(20px)]">
                 <picture>
                   <source media="(max-width: 640px)" srcSet={PROFILE.photo.srcSmall} type="image/webp" />
                   <img

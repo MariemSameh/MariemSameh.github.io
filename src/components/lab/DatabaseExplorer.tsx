@@ -165,7 +165,7 @@ function Diagram({ schema, selected, onSelect }: { schema: DbSchema; selected: s
               onSelect(e.id);
             }}
             aria-pressed={isSel}
-            className={`absolute w-[21%] min-w-[9.5rem] rounded-xl border text-left backdrop-blur-md transition-all duration-300 ${isSel ? 'z-10 border-cyan/70 bg-deep/95 shadow-[0_0_40px_-8px_rgb(85_230_242/0.6)]' : 'border-mist/15 bg-deep/80 hover:border-cyan/40'} ${dim ? 'opacity-45' : 'opacity-100'}`}
+            className={`absolute w-[21%] min-w-[9.5rem] rounded-xl border text-left transition-all duration-300 ${isSel ? 'z-10 border-cyan/70 bg-deep shadow-[0_0_40px_-8px_rgb(85_230_242/0.6)]' : 'border-mist/15 bg-deep/95 hover:border-cyan/40'} ${dim ? 'opacity-45' : 'opacity-100'}`}
             style={{ left: `${e.x}%`, top: `${(e.y / (maxY + 22)) * 100}%` }}
             data-cursor="Inspect"
           >

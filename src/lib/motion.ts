@@ -40,7 +40,12 @@ export async function startMotion(): Promise<() => void> {
           ease: 'expo.out',
           stagger: 0.08,
           overwrite: true,
-          clearProps: 'transform',
+          // Mark as revealed: the hidden-state CSS (translateY) must not apply again.
+          onComplete: () =>
+            batch.forEach((el) => {
+              (el as HTMLElement).dataset['revealed'] = '';
+              gsap.set(el, { clearProps: 'transform,opacity' });
+            }),
         }),
     });
   };

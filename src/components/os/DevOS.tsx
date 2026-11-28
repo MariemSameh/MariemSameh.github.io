@@ -198,7 +198,7 @@ export function DevOS() {
           lead="A working desktop: open applications, drag and stack windows, read my CV, or skip the mouse entirely and use the terminal."
         />
 
-        <div data-reveal className="glow-border relative mt-12 overflow-hidden rounded-[1.75rem] bg-deep/40 shadow-[0_50px_120px_-40px_rgb(77_141_255/0.45)]">
+        <div data-reveal className="glow-border relative mt-12 overflow-hidden rounded-[1.75rem] bg-deep/40 shadow-[0_40px_70px_-40px_rgb(77_141_255/0.45)]">
           {/* Desktop */}
           <div ref={deskRef} className="grid-bg relative h-[min(82svh,46rem)] min-h-[34rem] overflow-hidden" role="application" aria-label="Developer OS desktop" aria-roledescription="desktop">
             <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_70%_20%,rgb(149_101_255/0.16),transparent_55%),radial-gradient(ellipse_at_20%_90%,rgb(85_230_242/0.10),transparent_50%)]" />
@@ -250,9 +250,9 @@ export function DevOS() {
                       height: maxed ? 'calc(100% - 68px)' : w.h,
                       pointerEvents: w.minimized ? 'none' : undefined,
                     }}
-                    initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.88, y: 30, filter: 'blur(8px)' }}
-                    animate={w.minimized ? { opacity: 0, scale: 0.6, y: 300, filter: 'blur(6px)' } : { opacity: 1, scale: 1, y: 0, filter: 'blur(0px)' }}
-                    exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.9, y: 20, filter: 'blur(8px)' }}
+                    initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.88, y: 30 }}
+                    animate={w.minimized ? { opacity: 0, scale: 0.6, y: 300 } : { opacity: 1, scale: 1, y: 0 }}
+                    exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.9, y: 20 }}
                     transition={{ duration: reduced ? 0.01 : 0.42, ease: [0.16, 1, 0.3, 1] }}
                     onPointerDown={() => !isFocused && focus(w.id)}
                     aria-hidden={w.minimized}
@@ -288,7 +288,7 @@ export function DevOS() {
             </AnimatePresence>
 
             {/* Taskbar */}
-            <div className="absolute inset-x-2 bottom-2 z-[999] flex h-12 items-center gap-2 rounded-2xl border border-mist/10 bg-void/70 px-2.5 backdrop-blur-xl">
+            <div className="absolute inset-x-2 bottom-2 z-[999] flex h-12 items-center gap-2 rounded-2xl border border-mist/10 bg-void/90 px-2.5">
               <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-white/5" aria-hidden="true">
                 <Mark size={20} />
               </span>
