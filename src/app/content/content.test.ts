@@ -34,8 +34,8 @@ describe('projects', () => {
   it('explain a missing repository link', () => {
     for (const p of PROJECTS) if (!p.repoUrl) expect(p.repoNote, p.slug).toBeTruthy();
   });
-  it('mark the project that is not on the CV', () => {
-    expect(PROJECTS.some((p) => !p.inCv)).toBe(true);
+  it('are all listed on the CV', () => {
+    for (const p of PROJECTS) expect(p.inCv, p.slug).toBe(true);
   });
 });
 

@@ -19,7 +19,7 @@ export const PROJECTS: readonly Project[] = [
     category: 'Personal project',
     role: 'Full-stack developer',
     period: '2026',
-    inCv: false,
+    inCv: true,
     theme: { accent: '#55E6F2', accent2: '#4D8DFF', glow: '85 230 242', motif: 'commerce' },
     facts: [
       { value: '65', label: 'automated tests: 42 unit, 23 integration' },

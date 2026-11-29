@@ -60,7 +60,7 @@ Everything visible lives in `src/app/content/`; components never hard-code facts
 * Experience, education and skills come from the CV in `public/cv/`.
 * Project details come from each repository. Lab endpoints, DTO field names, entities and rules are copied from source code (`energy-home`, `quran-similarities`, `its-lena/Wajbaah`); response *values* are illustrative and labelled as such.
 * Screenshots are real (repository test runs and the live Hugging Face app). Wajbaah has no published screenshots, so its world shows its architecture instead.
-* **Energy Home** is the newer project that is not on the CV yet; it is marked as such.
+* The CV PDF is generated from `cv-source/cv.html` with `npm run cv` (one A4 page, real links).
 
 ## Performance & accessibility
 
